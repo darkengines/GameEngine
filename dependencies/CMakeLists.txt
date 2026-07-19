@@ -1,9 +1,13 @@
 include(FetchContent)
 
+# ---------------- ImGui ----------------
 FetchContent_Declare(
     imgui
     GIT_REPOSITORY "https://github.com/ocornut/imgui"
-    GIT_TAG origin/docking
+    # Must match the era of the backend copies in src/ImGui: the
+    # ImGui_ImplVulkan_InitInfo layout changed in v1.92.3 and the AddPolyline
+    # signature in v1.92.8 (needed by the pinned ImGuizmo commit)
+    GIT_TAG v1.92.2b-docking
 )
 
 FetchContent_GetProperties(imgui)
@@ -12,9 +16,10 @@ if (NOT imgui_POPULATED)
     set(IMGUI_INCLUDE_DIR ${imgui_SOURCE_DIR}/ PARENT_SCOPE)
     file(GLOB IMGUI_SOURCES ${imgui_SOURCE_DIR}/*.cpp)
     file(GLOB IMGUI_HEADERS ${imgui_SOURCE_DIR}/*.h)
-    add_library(imgui ${IMGUI_SOURCES} ${IMGUI_SOURCES})
+    add_library(imgui ${IMGUI_SOURCES})
 endif ()
 
+# ---------------- FileBrowser ----------------
 FetchContent_Declare(
     imgui-filebrowser
     GIT_REPOSITORY https://github.com/AirGuanZ/imgui-filebrowser
@@ -26,23 +31,32 @@ FetchContent_MakeAvailable(imgui-filebrowser)
 set(imgui-filebrowser ${imgui-filebrowser_SOURCE_DIR} PARENT_SCOPE)
 set(imgui_SOURCE_DIR ${imgui_SOURCE_DIR} PARENT_SCOPE)
 
+# ---------------- ImGuizmo ----------------
 FetchContent_Declare(
     imguizmo
     GIT_REPOSITORY "https://github.com/CedricGuillemet/imguizmo"
-    GIT_TAG origin/master  # Use latest master branch
+    # Last commit before the upstream repo restructuring (sources moved to src/)
+    GIT_TAG 9fb663e11306b089d5115591d6ea52fae7ef19e9
 )
 
 FetchContent_GetProperties(imguizmo)
 if (NOT imguizmo_POPULATED)
     FetchContent_Populate(imguizmo)
+
+    # ImGuizmo.h uses ImGui types without including imgui.h; prepend the include once
+    file(READ "${imguizmo_SOURCE_DIR}/ImGuizmo.h" ORIGINAL_CONTENT)
+    if (NOT ORIGINAL_CONTENT MATCHES "^#include <imgui\\.h>")
+        file(WRITE "${imguizmo_SOURCE_DIR}/ImGuizmo.h" "#include <imgui.h>\n${ORIGINAL_CONTENT}")
+    endif ()
+
     set(IMGUIZMO_INCLUDE_DIR ${imguizmo_SOURCE_DIR}/ PARENT_SCOPE)
     file(GLOB IMGUIZMO_SOURCES ${imguizmo_SOURCE_DIR}/*.cpp)
     file(GLOB IMGUIZMO_HEADERS ${imguizmo_SOURCE_DIR}/*.h)
-    add_library(imguizmo ${IMGUIZMO_SOURCES} ${IMGUIZMO_SOURCES})
+    add_library(imguizmo ${IMGUIZMO_SOURCES})
 
     target_include_directories(imguizmo PUBLIC 
         ${imguizmo_SOURCE_DIR}
-        ${imgui_SOURCE_DIR}  # Ensure imguizmo uses locally built ImGui
+        ${imgui_SOURCE_DIR}
     )
 
     target_link_libraries(imguizmo PUBLIC imgui)

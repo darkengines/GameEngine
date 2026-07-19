@@ -4,19 +4,17 @@
 #include <fruit/fruit.h>
 
 #include <nlohmann/json.hpp>
-#include <taskflow/taskflow.hpp>
 
 #include "Animations/Extensions.hpp"
-#include "Applications/Application.hpp"
 #include "Applications/Extentions.hpp"
 #include "BoundingVolumes/Extensions.hpp"
 #include "Cameras/Extensions.hpp"
 #include "Configuration/Extensions.hpp"
 #include "Controllers/Extensions.hpp"
 #include "Devices/Extensions.hpp"
+#include "Draws/Systems/IDrawSystem.hpp"
 #include "Engine/Extensions.hpp"
 #include "Extensions.hpp"
-#include "FreeList/FreeList.hpp"
 #include "Frustums/Extensions.hpp"
 #include "Graphics/Extentions.hpp"
 #include "Graphics/Graphics.hpp"
@@ -32,66 +30,110 @@
 #include "Spatials/Extensions.hpp"
 #include "Spatials/Systems/SpatialSystem.hpp"
 #include "Stores/Extensions.hpp"
+#include "Systems/IStorageSystem.hpp"
 #include "Textures/Extensions.hpp"
 #include "UserInterfaces/Extensions.hpp"
 #include "Windows/Extensions.hpp"
 #include "implementations.hpp"
 #include "Physics/PhysicsExtensions.hpp"
 
-// fruit::Component<drk::Configuration::Configuration> getConfigurationComponent(drk::Configuration::Configuration& configuration) {
-//	return fruit::createComponent().bindInstance(configuration);
-// }
+#if defined(_MSC_VER)
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+#include <csignal>
+#include <dbghelp.h>
+#pragma comment(lib, "dbghelp.lib")
+
+namespace {
+	// Temporary crash diagnostics: print a symbolized stack trace on abort/fatal exceptions
+	void printStackTrace(const char* reason) {
+		fprintf(stderr, "\n=== %s - stack trace ===\n", reason);
+		HANDLE process = GetCurrentProcess();
+		SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_UNDNAME);
+		SymInitialize(process, nullptr, TRUE);
+		void* frames[62];
+		USHORT frameCount = CaptureStackBackTrace(0, 62, frames, nullptr);
+		alignas(SYMBOL_INFO) char symbolBuffer[sizeof(SYMBOL_INFO) + 512];
+		auto* symbol = reinterpret_cast<SYMBOL_INFO*>(symbolBuffer);
+		symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+		symbol->MaxNameLen = 511;
+		IMAGEHLP_LINE64 line{};
+		line.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
+		for (USHORT i = 0; i < frameCount; ++i) {
+			DWORD64 displacement64 = 0;
+			DWORD displacement = 0;
+			if (SymFromAddr(process, reinterpret_cast<DWORD64>(frames[i]), &displacement64, symbol)) {
+				if (SymGetLineFromAddr64(process, reinterpret_cast<DWORD64>(frames[i]), &displacement, &line)) {
+					fprintf(stderr, "  #%02u %s (%s:%lu)\n", i, symbol->Name, line.FileName, line.LineNumber);
+				} else {
+					fprintf(stderr, "  #%02u %s\n", i, symbol->Name);
+				}
+			} else {
+				fprintf(stderr, "  #%02u %p\n", i, frames[i]);
+			}
+		}
+		fflush(stderr);
+	}
+}
+#endif
 
 int main(int argc, char** argv) {
+#if defined(_DEBUG) && defined(_MSC_VER)
+	// Send debug CRT assertions/errors to stderr instead of a dialog box
+	_CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDERR);
+	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+	_set_invalid_parameter_handler(
+		[](const wchar_t* expression, const wchar_t* function, const wchar_t* file, unsigned int line, uintptr_t) {
+			fwprintf(stderr,
+				L"Invalid parameter: %s in %s (%s:%u)\n",
+				expression ? expression : L"?",
+				function ? function : L"?",
+				file ? file : L"?",
+				line);
+			fflush(stderr);
+			std::exit(3);
+		});
+	std::signal(SIGABRT, [](int) {
+		printStackTrace("SIGABRT");
+		_exit(3);
+	});
+	AddVectoredExceptionHandler(1, [](PEXCEPTION_POINTERS info) -> LONG {
+		const auto code = info->ExceptionRecord->ExceptionCode;
+		if (code == EXCEPTION_BREAKPOINT || code == EXCEPTION_ACCESS_VIOLATION || code == 0xC0000409u) {
+			fprintf(stderr, "\nVEH exception 0x%08lX\n", code);
+			printStackTrace("exception");
+		}
+		return EXCEPTION_CONTINUE_SEARCH;
+	});
+#endif
+	std::set_terminate([]() {
+		if (auto exception = std::current_exception()) {
+			try {
+				std::rethrow_exception(exception);
+			} catch (const std::exception& e) {
+				std::cerr << "terminate: " << e.what() << std::endl;
+			} catch (...) {
+				std::cerr << "terminate: unknown exception" << std::endl;
+			}
+		} else {
+			std::cerr << "terminate called without active exception" << std::endl;
+		}
+		std::abort();
+	});
 
-	//drk::Physics::test();
-
-	drk::FreeList freeList = drk::FreeList::create(1024);
-	auto a512 = freeList.allocate(512);
-	auto a256 = freeList.allocate(256);
-	auto b256 = freeList.allocate(256);
-	drk::FreeBlock aFreeBlock = {0, 64};
-	drk::FreeBlock bFreeBlock = {128, 64};
-	drk::FreeBlock cFreeBlock = {64, 64};
-	freeList.free(aFreeBlock);
-	freeList.free(bFreeBlock);
-	freeList.free(cFreeBlock);
-	freeList.allocate(150);
-
-	auto currentPath = std::filesystem::current_path();
 	std::optional<std::string> modelPath;
 	if (argc > 1)
 		modelPath = std::string(argv[1]);
 
-	/*auto injector = boost::di::make_injector(
-		drk::Configuration::AddConfiguration(),
-		drk::Windows::AddWindows(),
-		drk::Devices::AddDevices(),
-		drk::Graphics::AddGraphics(),
-		drk::Cameras::AddCameras(),
-		drk::Lights::AddLights(),
-		drk::Loaders::AddLoaders(),
-		drk::Materials::AddMaterials(),
-		drk::Meshes::AddMeshes(),
-		drk::Nodes::AddObjects(),
-		drk::Relationships::AddRelationships(),
-		drk::Spatials::AddSpatials(),
-		drk::Textures::AddTextures(),
-		drk::Controllers::AddControllers(),
-		drk::UserInterfaces::AddUserInterfaces(),
-		drk::Scenes::AddScenes(),
-		drk::Points::AddPoints(),
-		drk::Lines::AddLines(),
-		drk::BoundingVolumes::AddBoundingVolumes(),
-		drk::Frustums::AddFrustums(),
-		drk::Animations::AddAnimations(),
-		boost::di::bind<entt::registry>.to<entt::registry>(),
-		drk::Applications::AddApplications()
-	);*/
+	try {
+		fruit::Injector<drk::Applications::Root, entt::registry, drk::Loaders::AssimpLoader> fruitInjector(drk::Applications::addRoot);
 
-	fruit::Injector<drk::Applications::Root, entt::registry, drk::Loaders::AssimpLoader> fruitInjector(drk::Applications::addRoot);
-
-	{
 		drk::Systems::IStorageSystem::storageSystems = fruitInjector.getMultibindings<drk::Systems::IStorageSystem>();
 		drk::Draws::Systems::IDrawSystem::drawSystems = fruitInjector.getMultibindings<drk::Draws::Systems::IDrawSystem>();
 		auto& root = fruitInjector.get<drk::Applications::Root&>();
@@ -104,29 +146,10 @@ int main(int argc, char** argv) {
 		}
 
 		root.run();
+	} catch (const std::exception& exception) {
+		std::cerr << "Fatal: " << exception.what() << std::endl;
+		return 1;
 	}
-	// auto& app = injector.create<drk::Applications::Application&>();
-	// auto& registry = injector.create<entt::registry&>();
-	// auto& spatialSystem = injector.create<drk::Spatials::Systems::SpatialSystem&>();
-
-	// auto taskflow = tf::Taskflow("Test");
-	// auto semaphore = tf::Semaphore(1);
-	// auto taskStart = taskflow.emplace([](tf::Runtime& rt) { std::cout << "\r\nSTART"; }).name("START");
-	// auto taskA = taskflow.emplace([]() { std::cout << "\r\nA"; }).name("A");
-	// auto taskB = taskflow.emplace([]() { std::cout << "\r\nB"; }).name("B");
-	// auto taskC = taskflow.emplace([]() { std::cout << "\r\nC"; }).name("C");
-	// auto taskEnd = taskflow.emplace([]() {
-	//						   std::cout << "\r\nEND";
-	//						   std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-	//					   })
-	//				   .name("END");
-	// taskEnd.succeed(taskA, taskB, taskC);
-
-	// auto executor = tf::Executor();
-	//// executor.run_until(taskflow, []() { return false; });
-	//// executor.wait_for_all();
-
-	// app.run();
 
 	return 0;
 }

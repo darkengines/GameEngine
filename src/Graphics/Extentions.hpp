@@ -1,8 +1,14 @@
 #pragma once
 #include <boost/di.hpp>
 
+#include "../Devices/Extensions.hpp"
 #include "../Engine/EngineState.hpp"
+#include "../Engine/Extensions.hpp"
+#include "../Extensions.hpp"
 #include "../Lights/Extensions.hpp"
+#include "../Windows/Extensions.hpp"
+#include "GlobalSystem.hpp"
+#include "Graphics.hpp"
 
 namespace drk::Graphics {
 	fruit::Component<GlobalSystem, Graphics> addGraphics() {

@@ -1,6 +1,4 @@
 #pragma once
-#include <boost/di.hpp>
-
 #include "../Animations/Extensions.hpp"
 #include "../Buffers/Extensions.hpp"
 #include "../Cameras/Extensions.hpp"
@@ -20,7 +18,6 @@
 #include "../UserInterfaces/Extensions.hpp"
 #include "../Physics/PhysicsExtensions.hpp"
 #include "../Windows/Extensions.hpp"
-#include "Application.hpp"
 #include "Root.hpp"
 
 namespace drk::Applications {
@@ -84,46 +81,5 @@ namespace drk::Applications {
 			.install(drk::Lines::addLines)
 			.install(drk::Animations::addAnimation)
 			.install(drk::Physics::addPhysics);
-	}
-	// fruit::Component<Application> addApplications() {
-	//	return fruit::createComponent()
-	//		.registerConstructor<Application(
-	//			const Windows::Window& window,
-	//			Engine::EngineState& engineState,
-	//			const Devices::DeviceContext& deviceContext,
-	//			Textures::Systems::TextureSystem& textureSystem,
-	//			Materials::Systems::MaterialSystem& materialSystem,
-	//			Meshes::Systems::MeshSystem& meshSystem,
-	//			Meshes::Systems::MeshShadowSystem& meshShadowSystem,
-	//			Spatials::Systems::SpatialSystem& spatialSystem,
-	//			Spatials::Systems::RelativeSpatialSystem& relativeSpatialSystem,
-	//			Nodes::Systems::NodeSystem& objectSystem,
-	//			Cameras::Systems::CameraSystem& cameraSystem,
-	//			Graphics::GlobalSystem& globalSystem,
-	//			const Loaders::AssimpLoader& loader,
-	//			Graphics::Graphics& graphics,
-	//			Controllers::FlyCamController& flyCamController,
-	//			UserInterfaces::UserInterface& userInterface,
-	//			entt::registry& registry,
-	//			UserInterfaces::Renderers::UserInterfaceRenderer& userInterfaceRenderer,
-	//			Scenes::Renderers::SceneRenderer& sceneRenderer,
-	//			Scenes::Systems::SceneSystem& sceneSystem,
-	//			Points::Systems::PointSystem& pointSystem,
-	//			BoundingVolumes::Systems::AxisAlignedBoundingBoxSystem& axisAlignedBoundingBoxSystem,
-	//			Frustums::Systems::FrustumSystem& frustumSystem,
-	//			Lines::Systems::LineSystem&,
-	//			Lights::Systems::LightSystem& lightSystem,
-	//			Lights::Systems::PointLightSystem& pointLightSystem,
-	//			Lights::Systems::DirectionalLightSystem& directionalLightSystem,
-	//			Lights::Systems::SpotlightSystem& spotlightSystem,
-	//			Lights::Systems::LightPerspectiveSystem& lightPerspectiveSystem,
-	//			Animations::Systems::AnimationSystem& animationSystem,
-	//			Animations::Systems::BoneMeshSystem& boneSystem,
-	//			Animations::Systems::BoneSpatialSystem& boneSpatialSystem,
-	//			UserInterfaces::AssetExplorer& assetExplorer
-	//		)>();
-	// }
-	auto AddApplications() {
-		return boost::di::make_injector(boost::di::bind<Application>.to<Application>());
 	}
 }  // namespace drk::Applications

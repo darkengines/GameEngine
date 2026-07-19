@@ -247,7 +247,6 @@ namespace drk::Applications {
 			renderSystemInfos();
 			// renderInspector();
 			// assetExplorer.render(registry);
-
 			applicationState.fileBrowser.Display();
 			if (applicationState.fileBrowser.HasSelected()) {
 				auto loadResult = loader.Load(applicationState.fileBrowser.GetSelected(), registry);

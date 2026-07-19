@@ -104,7 +104,9 @@ namespace drk::Applications {
 			void renderStorageBuffers();
 			void run();
 
-			ApplicationState applicationState;
+			ApplicationState applicationState = {
+				.fileBrowser = ImGui::FileBrowser(0, "d:")
+			};
 
 		protected:
 			Physics::Systems::PhysicsSystem &physicsSystem;
