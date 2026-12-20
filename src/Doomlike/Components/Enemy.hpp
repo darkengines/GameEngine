@@ -8,14 +8,13 @@
 
 namespace drk::Game::Systems {
 	class LegRig;
-	class SkeletalLegRig;
 }
 
 namespace drk::Game::Components {
 	enum class EnemyType {
 		Rusher,    // homes at the player, damages on contact
 		Shooter,   // keeps range, strafes, fires dodgeable projectiles
-		Walker,    // loaded skinned-mesh model (EnemySystem::createWalker), slow and tanky (wave 3+)
+		Walker,    // cube on four IK legs, slow and tanky (wave 3+)
 		Centipede, // three chained cubes on IK legs, climbs walls (wave 5+)
 	};
 
@@ -42,14 +41,9 @@ namespace drk::Game::Components {
 		// Every pooled visual belonging to this enemy (segments + leg pieces),
 		// parked together.
 		std::vector<entt::entity> parts;
-		// Procedural leg rig for the Centipede (pooled primitive-box legs -
-		// see Game/Systems/LegRig.hpp). Null for the Walker.
+		// Procedural leg rig for Walker/Centipede (pooled primitive-box legs -
+		// see Game/Systems/LegRig.hpp). Null for the other types.
 		std::unique_ptr<Systems::LegRig> legRig;
-		// Procedural leg rig for the Walker's loaded arachnotron skeleton
-		// (real bones, IK-solved via Extremity chains - see Game/Systems/
-		// SkeletalLegRig.hpp). Null for every other type, and null for the
-		// Walker if its model has no Extremitys.
-		std::unique_ptr<Systems::SkeletalLegRig> skeletalLegRig;
 		// Surface crawling state (centipede): current surface normal and the
 		// movement direction within the surface plane (head), plus one normal
 		// per body segment so a body straddling floor and wall stays coherent.

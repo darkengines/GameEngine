@@ -78,7 +78,7 @@ namespace drk::Game::Applications {
 		, materialLibrary(registry, "../../../assets/materials")
 		, decalFactory(registry)
 		, playerSystem(registry, engineState, physicsSystem, prefabFactory)
-		, enemySystem(registry, engineState, prefabFactory, playerSystem, assetManager)
+		, enemySystem(registry, engineState, prefabFactory, playerSystem)
 		, waveSystem(registry, enemySystem, playerSystem)
 		, runnerSystem(registry, prefabFactory, playerSystem)
 		, hudSystem(registry, playerSystem, gpuStatsSystem)

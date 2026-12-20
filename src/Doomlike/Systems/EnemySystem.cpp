@@ -8,10 +8,8 @@
 #include <glm/gtx/quaternion.hpp>
 #include <limits>
 
-#include "../../Assets/Components/ExtremityCollection.hpp"
 #include "../../Graphics/SynchronizationState.hpp"
 #include "../../Materials/Components/Material.hpp"
-#include "../../Materials/Components/MaterialReference.hpp"
 #include "../../Materials/Models/Material.hpp"
 #include "../../Spatials/Components/Spatial.hpp"
 #include "../../Spatials/Systems/SpatialSystem.hpp"
@@ -19,7 +17,6 @@
 #include "EnemyDefs.hpp"
 #include "EnemyMath.hpp"
 #include "../../Game/Systems/LegRig.hpp"
-#include "../../Game/Systems/SkeletalLegRig.hpp"
 
 namespace drk::Game::Systems {
 	namespace {
@@ -31,89 +28,53 @@ namespace drk::Game::Systems {
 		constexpr glm::vec4 legColor{ 0.15f, 0.15f, 0.18f, 1.0f };
 		constexpr glm::vec4 flashColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 		constexpr glm::vec4 enemyProjectileColor{ 1.0f, 0.25f, 0.1f, 1.0f };
-
-		// Walker visual: a native asset (armature + walk-forward animation),
-		// exported once via `drk --export-asset d:/models/ar.glb
-		// assets/models/walker` (committed to the repo) instead of the
-		// procedural box+IK-leg rig the other pooled enemies still use. The
-		// exported source (ar.glb over the sibling ar.fbx) was chosen because
-		// the FBX shipped with no texture files alongside it (d:/models/ had
-		// only the .fbx, nothing for the loader's texture resolution to
-		// find); ar.glb likely embeds its textures instead.
-		// Measured directly (summed the loaded mesh AABBs pre-scale): the raw
-		// model is ~438 units tall on Y, so this scale lands it at ~1.75m -
-		// the exporter's declared unit clearly wasn't meters despite glTF's
-		// spec default. Yaw is still a guess; retune it if the model faces
-		// sideways.
-		// Path is relative to the executable's working directory, which by
-		// convention (see AGENTS.md) is the build directory, not the repo
-		// root - matches the skybox's own "../../../assets/..." path for the
-		// same reason (out/build/<preset>/ -> out/ -> repo root, 3 levels up).
-		constexpr const char *walkerAssetPath = "../../../assets/arachnotron";
-		constexpr float walkerModelScale = 0.004f;
 	}  // namespace
 
 	EnemySystem::EnemySystem(entt::registry &registry,
 		Engine::EngineState &engineState,
 		Prefabs::PrefabFactory &prefabFactory,
-		PlayerSystem &playerSystem,
-		Assets::AssetManager &assetManager)
+		PlayerSystem &playerSystem)
 		: registry(registry)
 		, engineState(engineState)
 		, prefabFactory(prefabFactory)
-		, playerSystem(playerSystem)
-		, assetManager(assetManager) {}
+		, playerSystem(playerSystem) {}
 
 	void EnemySystem::createWalker() {
-		// AssetManager caches the walker's mesh/material/texture/skeleton
-		// definition by path, so the walkerPoolSize instances created here
-		// share one set of GPU uploads instead of each re-parsing the source
-		// file independently (the old AssimpLoader-per-pool-slot approach).
-		// Trade-off: because materials are shared across instances, a
-		// hit-flash (see takeDamage/setEnemyMaterialColor) will visibly tint
-		// every active Walker at once rather than just the one hit - the
-		// engine has no per-instance material override, only per-instance
-		// mesh+material duplication (see createUniqueBoxVisual/
-		// createUniqueSphereVisual), which would give up the GPU sharing this
-		// migration is for. Acceptable for a small, blocky-in-mind pool of 4.
-		// includeAnimations=false: this model walks via SkeletalLegRig's
-		// procedural IK instead of its baked walk_forward clip - mixing both
-		// would have whichever runs last each frame clobber the other (see
-		// AssetManager::instantiate's own note).
-		auto rootEntity = assetManager.instantiate(
-			walkerAssetPath, parkPosition, glm::identity<glm::quat>(), glm::vec3(walkerModelScale), false);
-
-		auto &enemy = registry.emplace<Components::Enemy>(rootEntity);
+		auto visual = prefabFactory.createUniqueBoxVisual(parkPosition, glm::vec3(0.8f), walkerColor);
+		auto &enemy = registry.emplace<Components::Enemy>(visual.nodeEntity);
 		enemy.type = Components::EnemyType::Walker;
-		if (const auto *definition = assetManager.findLoadedModel(walkerAssetPath)) {
-			for (auto meshEntity : definition->meshEntities) {
-				if (const auto *materialReference = registry.try_get<Materials::Components::MaterialReference>(meshEntity);
-					materialReference && materialReference->materialEntity != entt::null)
-					enemy.materialEntities.push_back(materialReference->materialEntity);
-			}
-		}
+		enemy.materialEntities = { visual.materialEntity };
 		enemy.baseColor = walkerColor;
 		enemy.scoreValue = 250;
 		enemy.hitRadius = 0.8f;
-		enemy.segments = { rootEntity };
-		// Only the root goes in `parts`: parking moves it to the pit and the
-		// rest of the loaded hierarchy (mesh/bones) follows via scene-graph
-		// propagation, same as any other parented node.
-		enemy.parts = { rootEntity };
+		enemy.segments = { visual.nodeEntity };
+		enemy.parts = { visual.nodeEntity };
 		enemy.strafePhase = static_cast<float>(enemies.size()) * 0.9f;
 
-		// Procedural leg rig, resolved off this instance's ExtremityCollection
-		// (built by instantiate() from the arachnotron.import.json-tagged
-		// bones - see AssetManager::instantiate/Assets::Components::
-		// ExtremityCollection). No collection (or an untagged model) means no
-		// legs get driven - the loaded mesh just stands still on its root's
-		// own ground-follow instead.
-		if (const auto *extremityCollection = registry.try_get<Assets::Components::ExtremityCollection>(rootEntity)) {
-			enemy.skeletalLegRig =
-				std::make_unique<SkeletalLegRig>(SkeletalLegRig::create(registry, extremityCollection->extremityBoneEntities));
-			enemy.skeletalLegRig->plantAll(registry, playerSystem.getPhysics());
+		enemy.legRig = std::make_unique<LegRig>();
+		enemy.legRig->upperLength = 0.55f;
+		enemy.legRig->lowerLength = 0.55f;
+		enemy.legRig->outReach = 0.45f;
+		enemy.legRig->stepThreshold = 0.4f;
+		for (int cornerX = -1; cornerX <= 1; cornerX += 2) {
+			for (int cornerZ = -1; cornerZ <= 1; cornerZ += 2) {
+				const glm::vec3 hipOffset(0.35f * static_cast<float>(cornerX), -0.2f, 0.35f * static_cast<float>(cornerZ));
+				const auto outDirection = glm::normalize(glm::vec3(static_cast<float>(cornerX), 0.0f, static_cast<float>(cornerZ)));
+				auto leg = LegRig::createLeg(prefabFactory,
+					visual.nodeEntity,
+					hipOffset,
+					outDirection,
+					cornerX * cornerZ > 0 ? 0 : 1,
+					parkPosition,
+					0.07f,
+					legColor);
+				enemy.parts.push_back(leg.upperEntity);
+				enemy.parts.push_back(leg.lowerEntity);
+				enemy.parts.push_back(leg.footEntity);
+				enemy.legRig->legs.push_back(leg);
+			}
 		}
-		enemies.push_back(rootEntity);
+		enemies.push_back(visual.nodeEntity);
 	}
 
 	void EnemySystem::createCentipede() {
@@ -246,8 +207,6 @@ namespace drk::Game::Systems {
 			}
 			if (enemy.legRig)
 				enemy.legRig->plantAll(registry, playerSystem.getPhysics());
-			if (enemy.skeletalLegRig)
-				enemy.skeletalLegRig->plantAll(registry, playerSystem.getPhysics());
 			return true;
 		}
 		return false;

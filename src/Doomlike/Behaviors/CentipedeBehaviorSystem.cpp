@@ -9,7 +9,6 @@
 #include "../../Spatials/Systems/SpatialSystem.hpp"
 #include "../Systems/EnemyMath.hpp"
 #include "../../Game/Systems/LegRig.hpp"
-#include "../../Game/Systems/SkeletalLegRig.hpp"
 
 namespace drk::Game::Behaviors {
 	void CentipedeBehaviorSystem::fixedUpdate(float deltaTime) {

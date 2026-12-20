@@ -5,7 +5,6 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-#include "../../Assets/AssetManager.hpp"
 #include "../../Engine/EngineState.hpp"
 #include "../Components/Enemy.hpp"
 #include "../../Game/Prefabs/PrefabFactory.hpp"
@@ -25,8 +24,7 @@ namespace drk::Game::Systems {
 			EnemySystem(entt::registry &registry,
 				Engine::EngineState &engineState,
 				Prefabs::PrefabFactory &prefabFactory,
-				PlayerSystem &playerSystem,
-				Assets::AssetManager &assetManager);
+				PlayerSystem &playerSystem);
 
 			// Pre-creates the pools; call once at startup.
 			void initialize();
@@ -77,7 +75,6 @@ namespace drk::Game::Systems {
 			Engine::EngineState &engineState;
 			Prefabs::PrefabFactory &prefabFactory;
 			PlayerSystem &playerSystem;
-			Assets::AssetManager &assetManager;
 			std::vector<entt::entity> enemies;
 			std::vector<EnemyProjectile> enemyProjectiles;
 			std::vector<glm::vec4> obstacles;  // xz center + radius in .w

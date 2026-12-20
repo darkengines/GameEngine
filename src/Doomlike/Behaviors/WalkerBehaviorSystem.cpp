@@ -8,16 +8,8 @@
 #include "../../Spatials/Systems/SpatialSystem.hpp"
 #include "../Systems/EnemyMath.hpp"
 #include "../../Game/Systems/LegRig.hpp"
-#include "../../Game/Systems/SkeletalLegRig.hpp"
 
 namespace drk::Game::Behaviors {
-	namespace {
-		// Yaw is still a guess for the loaded model; retune it if the model
-		// faces sideways (see EnemySystem::createWalker for the model's
-		// scale/path notes).
-		constexpr float walkerModelYawOffsetRadians = 0.0f;
-	}  // namespace
-
 	void WalkerBehaviorSystem::fixedUpdate(float deltaTime) {
 		auto &physics = playerSystem.getPhysics();
 		const auto playerPosition = playerSystem.getPosition();
@@ -79,10 +71,8 @@ namespace drk::Game::Behaviors {
 				position.y = glm::mix(position.y, walkerGround + 0.95f, std::min(10.0f * deltaTime, 1.0f));
 
 				spatial.position = glm::vec4(position, 1.0f);
-				if (glm::length2(direction) > 0.001f) {
-					spatial.rotation = glm::quatLookAt(direction, glm::vec3(0.0f, 1.0f, 0.0f)) *
-						glm::angleAxis(walkerModelYawOffsetRadians, glm::vec3(0.0f, 1.0f, 0.0f));
-				}
+				if (glm::length2(direction) > 0.001f)
+					spatial.rotation = glm::quatLookAt(direction, glm::vec3(0.0f, 1.0f, 0.0f));
 				Spatials::Systems::SpatialSystem::makeDirty(registry, enemyEntity);
 
 				enemy.contactCooldownLeft = std::max(0.0f, enemy.contactCooldownLeft - deltaTime);
@@ -94,14 +84,8 @@ namespace drk::Game::Behaviors {
 					enemy.contactCooldownLeft = 1.0f;
 				}
 
-				// Centipede uses the pooled-primitive procedural rig; the
-				// walker (arachnotron) uses the real-skeleton one instead,
-				// driving Extremity chains via IK (see SkeletalLegRig.hpp) -
-				// its baked walk_forward clip is never expanded to begin
-				// with (see EnemySystem::createWalker's includeAnimations
-				// argument), so nothing else moves these bones.
-				if (enemy.skeletalLegRig)
-					enemy.skeletalLegRig->update(registry, physics, direction * enemy.speed, deltaTime);
+				if (enemy.legRig)
+					enemy.legRig->update(registry, physics, direction * enemy.speed, deltaTime);
 			});
 	}
 }  // namespace drk::Game::Behaviors

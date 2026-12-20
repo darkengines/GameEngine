@@ -9,7 +9,6 @@
 // complete type wherever Enemy's implicit destructor is instantiated (any
 // registry.view<Enemy>() use), even though this file never touches legRig.
 #include "../../Game/Systems/LegRig.hpp"
-#include "../../Game/Systems/SkeletalLegRig.hpp"
 
 namespace drk::Game::Behaviors {
 	void ShooterBehaviorSystem::fixedUpdate(float deltaTime) {

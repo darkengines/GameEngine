@@ -41,10 +41,11 @@ Wave .. | Enemies .. | Score ..`): poll it to check the game is alive.
   their parts, parked in a hidden pit (y = -60 / -80) when inactive.
 - Level markers drive the game: `PlayerSpawn`, `EnemySpawner` (wave spawn
   points), `HealthPickup`, `Pillar` (enemy obstacle avoidance), `PointLight`.
-- The walker is the `assets/arachnotron` model with procedural skeletal IK
-  legs (`Game/Systems/SkeletalLegRig`); its import tagging lives in
-  `arachnotron.import.json`. Hit flashes tint every active walker at once
-  (they share one material).
+- The walker is fully procedural: a pooled box body on four IK legs
+  (`Game/Systems/LegRig`, same rig as the centipede). An earlier attempt
+  drove the `assets/arachnotron` skinned model through
+  `Game/Systems/SkeletalLegRig`; it was removed from the game. The asset and
+  `arachnotron.import.json` are still in the branch but nothing loads them.
 - Enemy behaviors must all run before `EnemySystem::update()` in a substep
   (hit detection needs post-movement positions): see `Game::onFixedUpdate`.
 - Enemy types above wave 2 are unreachable without playing: verify them with
