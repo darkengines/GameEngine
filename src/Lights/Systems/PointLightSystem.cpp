@@ -2,6 +2,7 @@
 
 #include "../../Common/Components/Dirty.hpp"
 #include "../../Common/Components/Name.hpp"
+#include "../../Editors/Components/Handle.hpp"
 #include "../../GlmExtensions.hpp"
 #include "../../Nodes/Components/Node.hpp"
 #include "../../Spatials/Components/Spatial.hpp"
@@ -94,7 +95,7 @@ namespace drk::Lights::Systems {
 					}
 				});
 	}
-	entt::entity PointLightSystem::createPointLight() {
+	void PointLightSystem::attachPointLight(entt::registry& registry, entt::entity lightNodeEntity, glm::vec4 color) {
 		Lights::Components::LightPerspective frontLightPerspective = { .relativeFront = GlmExtensions::front,
 			.relativeUp = GlmExtensions::up,
 			.verticalFov = glm::half_pi<float>(),
@@ -156,6 +157,28 @@ namespace drk::Lights::Systems {
 		auto downLightPerspectiveEntity = registry.create();
 		registry.emplace<Lights::Components::LightPerspective>(downLightPerspectiveEntity, std::move(downLightPerspective));
 
+		registry.emplace<Lights::Components::Light>(lightNodeEntity, color, color, color);
+		registry.emplace<Lights::Components::PointLight>(lightNodeEntity,
+			1.0f,
+			1.0f,
+			1.0f,
+			frontLightPerspectiveEntity,
+			backLightPerspectiveEntity,
+			leftLightPerspectiveEntity,
+			rightLightPerspectiveEntity,
+			upLightPerspectiveEntity,
+			downLightPerspectiveEntity);
+		registry.emplace<Lights::Components::LightPerspectiveCollection>(lightNodeEntity,
+			std::vector<entt::entity> { frontLightPerspectiveEntity,
+				backLightPerspectiveEntity,
+				leftLightPerspectiveEntity,
+				rightLightPerspectiveEntity,
+				upLightPerspectiveEntity,
+				downLightPerspectiveEntity
+			});
+	}
+
+	entt::entity PointLightSystem::createPointLight() {
 		auto lightNodeEntity = registry.create();
 		registry.emplace<Spatials::Components::Spatial<Spatials::Components::Relative>>(
 			lightNodeEntity,
@@ -168,30 +191,12 @@ namespace drk::Lights::Systems {
 			glm::quat{ 1.0f, 0.0f, 0.0f, 0.0f },
 			glm::vec4{ 1.0f, 1.0f, 1.0f, 0.0f },
 			glm::identity<glm::mat4>());
-		registry.emplace<Lights::Components::Light>(lightNodeEntity,
-			glm::vec4{ 256.0f, 256.0f, 256.0f, 1.0f },
-			glm::vec4{ 256.0f, 256.0f, 256.0f, 1.0f },
-			glm::vec4{ 256.0f, 256.0f, 256.0f, 1.0f });
-		registry.emplace<Lights::Components::PointLight>(lightNodeEntity,
-			1.0f,
-			1.0f,
-			1.0f,
-			frontLightPerspectiveEntity,
-			backLightPerspectiveEntity,
-			leftLightPerspectiveEntity,
-			rightLightPerspectiveEntity,
-			upLightPerspectiveEntity,
-			downLightPerspectiveEntity);
 		registry.emplace<Common::Components::Name>(lightNodeEntity, "PointLight");
-		registry.emplace<Lights::Components::LightPerspectiveCollection>(lightNodeEntity,
-			std::vector<entt::entity> { frontLightPerspectiveEntity,
-				backLightPerspectiveEntity,
-				leftLightPerspectiveEntity,
-				rightLightPerspectiveEntity,
-				upLightPerspectiveEntity,
-				downLightPerspectiveEntity
-			});
 		registry.emplace<Nodes::Components::Node>(lightNodeEntity);
+		attachPointLight(registry, lightNodeEntity, glm::vec4{ 256.0f, 256.0f, 256.0f, 1.0f });
+		// Omnidirectional - nothing to derive from a move, so no `apply`.
+		registry.emplace<Editors::Components::Handle>(lightNodeEntity,
+			Editors::Components::Handle{ .handledEntity = lightNodeEntity, .operation = ImGuizmo::OPERATION::TRANSLATE });
 
 		return lightNodeEntity;
 	}
