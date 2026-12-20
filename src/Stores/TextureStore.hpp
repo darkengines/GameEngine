@@ -29,5 +29,6 @@ namespace drk::Stores {
 			std::vector<Devices::Texture> UploadTextures(std::vector<const Textures::ImageInfo*> imageInfos);
 			void registerTextures(Devices::Texture* pTextures, uint32_t textureCount);
 			void registerTexture(Devices::Texture& texture);
+			uint32_t getTextureCount() const { return static_cast<uint32_t>(Textures.size()); }
 	};
 }

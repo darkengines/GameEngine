@@ -1,6 +1,7 @@
 #pragma once
 #include <boost/di.hpp>
 
+#include "../Buffers/Extensions.hpp"
 #include "../Devices/Extensions.hpp"
 #include "../Engine/EngineState.hpp"
 #include "../Engine/Extensions.hpp"
@@ -9,9 +10,10 @@
 #include "../Windows/Extensions.hpp"
 #include "GlobalSystem.hpp"
 #include "Graphics.hpp"
+#include "Systems/GpuStatsSystem.hpp"
 
 namespace drk::Graphics {
-	fruit::Component<GlobalSystem, Graphics> addGraphics() {
+	fruit::Component<GlobalSystem, Graphics, Systems::GpuStatsSystem> addGraphics() {
 		return fruit::createComponent()
 			.registerConstructor<GlobalSystem(
 				Engine::EngineState & engineState,
@@ -25,11 +27,18 @@ namespace drk::Graphics {
 				Engine::EngineState& engineState,
 				Windows::Window& windows
 			)>()
+			.registerConstructor<Systems::GpuStatsSystem(
+				const Devices::DeviceContext & deviceContext,
+				Engine::EngineState & engineState,
+				entt::registry & registry,
+				Buffers::Resources::BufferResourceManager & bufferResourceManager
+			)>()
 			.install(Devices::addDevices)
 			.install(Windows::addWindows)
 			.install(drk::addRegistry)
 			.install(Engine::addEngine)
-			.install(Lights::addLights);
+			.install(Lights::addLights)
+			.install(Buffers::addBuffers);
 	}
 	auto AddGraphics() {
 		return boost::di::make_injector(

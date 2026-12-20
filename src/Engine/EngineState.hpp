@@ -98,6 +98,19 @@ namespace drk::Engine {
 					registry.emplace<Graphics::SynchronizationState<TModel>>(entity, frameStates.size());
 				}
 			}
+			// Returns every frame's slot for this entity's StoreItem<T> to the
+			// corresponding store's free list, so a future StorageSystem<T,...>
+			// entity reuses it instead of the store growing forever. Bound as an
+			// entt on_destroy<Stores::StoreItem<T>> hook by StorageSystem, so it
+			// fires for every store-backed entity destruction engine-wide.
+			template<typename T>
+			void ReleaseStoreItem(entt::registry& registry, entt::entity entity) {
+				const auto& storeItem = registry.get<Stores::StoreItem<T>>(entity);
+				for (auto frameStateIndex = 0u; frameStateIndex < frameStates.size(); frameStateIndex++) {
+					frameStates[frameStateIndex].RemoveStoreItem<T>(storeItem.frameStoreItems[frameStateIndex]);
+				}
+			}
+
 			vk::Sampler GetDefaultTextureSampler() const;
 			void CreateImguiResources() {
 				vk::DescriptorPoolSize poolSizes[] = {

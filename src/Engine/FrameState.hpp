@@ -74,6 +74,16 @@ namespace drk::Engine {
 				return location;
 			}
 
+			// Returns a slot allocated by AddStoreItem<T>() to that type's free
+			// list. The store is guaranteed to already exist (the caller holds a
+			// location it obtained from this same FrameState).
+			template<typename T>
+			void RemoveStoreItem(const Stores::StoreItemLocation<T>& location) {
+				auto typeIndex = std::type_index(typeid(T));
+				auto* store = reinterpret_cast<Stores::Store<T>*>(Stores.at(typeIndex).get());
+				store->RemoveItem(location);
+			}
+
 			template<typename TModel>
 			Stores::UniformStore<TModel>& getUniformStore() {
 				auto typeIndex = std::type_index(typeid(TModel));

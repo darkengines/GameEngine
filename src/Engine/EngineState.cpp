@@ -55,22 +55,25 @@ namespace drk::Engine {
 	}
 
 	vk::Sampler EngineState::CreateShadowTextureSampler(const Devices::DeviceContext& deviceContext) {
+		// Hardware PCF sampler: with compareEnable the GPU compares the
+		// reference depth against the four neighbouring texels and bilinearly
+		// filters the comparison *results*, so every shadow tap returns a
+		// smooth 0..1 factor instead of a binary verdict.
 		vk::SamplerCreateInfo samplerCreateInfo{
-			.magFilter = vk::Filter::eNearest,
-			.minFilter = vk::Filter::eNearest,
-			.mipmapMode = vk::SamplerMipmapMode::eLinear,
-			.addressModeU = vk::SamplerAddressMode::eRepeat,
-			.addressModeV = vk::SamplerAddressMode::eRepeat,
-			.addressModeW = vk::SamplerAddressMode::eRepeat,
+			.magFilter = vk::Filter::eLinear,
+			.minFilter = vk::Filter::eLinear,
+			.mipmapMode = vk::SamplerMipmapMode::eNearest,
+			.addressModeU = vk::SamplerAddressMode::eClampToEdge,
+			.addressModeV = vk::SamplerAddressMode::eClampToEdge,
+			.addressModeW = vk::SamplerAddressMode::eClampToEdge,
 			.mipLodBias = 0,
-			// TODO: Make Anisotropy configurable
 			.anisotropyEnable = VK_FALSE,
-			.maxAnisotropy = 16,
-			.compareEnable = VK_FALSE,
-			.compareOp = vk::CompareOp::eAlways,
+			.maxAnisotropy = 1,
+			.compareEnable = VK_TRUE,
+			.compareOp = vk::CompareOp::eLessOrEqual,
 			.minLod = 0,
-			.maxLod = 16,
-			.borderColor = vk::BorderColor::eIntOpaqueBlack,
+			.maxLod = 0,
+			.borderColor = vk::BorderColor::eFloatOpaqueWhite,
 			.unnormalizedCoordinates = VK_FALSE
 		};
 		const auto sampler = deviceContext.device.createSampler(samplerCreateInfo);
