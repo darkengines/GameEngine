@@ -1,6 +1,7 @@
 #pragma once
 #define GLM_ENABLE_EXPERIMENTAL
 
+#include <glm/gtc/constants.hpp>
 #include <glm/gtx/quaternion.hpp>
 #include <entt/entt.hpp>
 #include <Jolt/Jolt.h>
@@ -10,6 +11,7 @@
 #include "../Nodes/Components/NodeMeshCollection.hpp"
 #include "../Common/Components/Name.hpp"
 #include "../Meshes/Components/Mesh.hpp"
+#include "../Meshes/Components/MeshResource.hpp"
 #include "../Meshes/Vertex.hpp"
 #include "../Physics/Components/Body.hpp"
 #include "../Physics/ObjectLayerPairFilter.hpp"
@@ -18,6 +20,7 @@
 #include "../BoundingVolumes/Components/AxisAlignedBoundingBox.hpp"
 #include "../Nodes/Components/NodeMesh.hpp"
 #include "../Nodes/Components/Node.hpp"
+#include "../Spatials/Components/Spatial.hpp"
 
 using namespace drk::Meshes;
 
@@ -97,6 +100,17 @@ namespace drk {
 				newIndices.insert(newIndices.end(), { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
 			}
 			mesh.indices = newIndices;
+		}
+
+		// Spherical UVs from the unit-sphere normal (small seam at the wrap
+		// meridian and poles, fine for procedural patterns).
+		for (auto& vertex : mesh.vertices) {
+			const auto direction = glm::normalize(glm::vec3(vertex.position));
+			vertex.textureCoordinates = glm::vec4(
+				std::atan2(direction.z, direction.x) / (2.0f * glm::pi<float>()) + 0.5f,
+				std::acos(glm::clamp(direction.y, -1.0f, 1.0f)) / glm::pi<float>(),
+				0.0f,
+				0.0f);
 		}
 
 		return mesh;
