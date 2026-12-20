@@ -1,0 +1,1820 @@
+{
+ "version": 1,
+ "entities": [
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    -0.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    1.0,
+    20.0
+   ],
+   "materialDirectory": "../../../assets/materials/PavingStones/PavingStones"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -6.0,
+    2.0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    6.0,
+    2.0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -6.0,
+    2.0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    6.0,
+    2.0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    10.0,
+    2.0,
+    -6.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    10.0,
+    2.0,
+    6.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    10.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    20.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -10.0,
+    2.0,
+    -6.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -10.0,
+    2.0,
+    6.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    8.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Arch",
+   "position": [
+    0,
+    0,
+    -10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Arch",
+   "position": [
+    0,
+    0,
+    10.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Arch",
+   "position": [
+    10.0,
+    0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Arch",
+   "position": [
+    -10.0,
+    0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    4.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Pillar",
+   "position": [
+    6,
+    2.0,
+    6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.2,
+    4.0,
+    1.2
+   ],
+   "materialDirectory": "../../../assets/materials/Floor/marble_01"
+  },
+  {
+   "type": "Pillar",
+   "position": [
+    -6,
+    2.0,
+    6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.2,
+    4.0,
+    1.2
+   ],
+   "materialDirectory": "../../../assets/materials/Floor/marble_01"
+  },
+  {
+   "type": "Pillar",
+   "position": [
+    6,
+    2.0,
+    -6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.2,
+    4.0,
+    1.2
+   ],
+   "materialDirectory": "../../../assets/materials/Floor/marble_01"
+  },
+  {
+   "type": "Pillar",
+   "position": [
+    -6,
+    2.0,
+    -6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.2,
+    4.0,
+    1.2
+   ],
+   "materialDirectory": "../../../assets/materials/Floor/marble_01"
+  },
+  {
+   "type": "Corridor",
+   "position": [
+    0,
+    0.0,
+    -14.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.0,
+    3.5,
+    8.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    -0.5,
+    -14.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.4,
+    1.0,
+    8.4
+   ],
+   "materialDirectory": "../../../assets/materials/PavingStones/PavingStones"
+  },
+  {
+   "type": "Corridor",
+   "position": [
+    0,
+    0.0,
+    14.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.0,
+    3.5,
+    8.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    -0.5,
+    14.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.4,
+    1.0,
+    8.4
+   ],
+   "materialDirectory": "../../../assets/materials/PavingStones/PavingStones"
+  },
+  {
+   "type": "Corridor",
+   "position": [
+    14.0,
+    0.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    4.0,
+    3.5,
+    8.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    14.0,
+    -0.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.4,
+    1.0,
+    8.4
+   ],
+   "materialDirectory": "../../../assets/materials/PavingStones/PavingStones"
+  },
+  {
+   "type": "Corridor",
+   "position": [
+    -14.0,
+    0.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    4.0,
+    3.5,
+    8.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    -14.0,
+    -0.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.4,
+    1.0,
+    8.4
+   ],
+   "materialDirectory": "../../../assets/materials/PavingStones/PavingStones"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    -0.5,
+    -25.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    1.0,
+    14.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/Concrete030"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    -32.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -4.5,
+    2.0,
+    -18.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    4.5,
+    2.0,
+    -18.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    7.0,
+    2.0,
+    -25.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -7.0,
+    2.0,
+    -25.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    2.75,
+    -30.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    6.0,
+    0.5,
+    3.0
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/BrushedMetal"
+  },
+  {
+   "type": "Stairs",
+   "position": [
+    0,
+    0.0,
+    -27.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    4.0,
+    3.0,
+    4.0
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    0,
+    3.5,
+    -30.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    0,
+    3.8,
+    -30.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    8.0,
+    9.0,
+    10.0
+   ]
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    -4,
+    1.0,
+    -22.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "HealthPickup",
+   "position": [
+    4,
+    0.6,
+    -21.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    0,
+    3.5,
+    -21.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    9.0,
+    8.0,
+    7.0
+   ]
+  },
+  {
+   "type": "Floor",
+   "position": [
+    0,
+    -0.5,
+    25.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    1.0,
+    14.0
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodFloor"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -4.5,
+    2.0,
+    18.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodPlanks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    4.5,
+    2.0,
+    18.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodPlanks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    0,
+    2.0,
+    32.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodPlanks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    7.0,
+    2.0,
+    25.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodPlanks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -7.0,
+    2.0,
+    25.0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Wood/WoodPlanks"
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    4,
+    1.0,
+    22.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    -4,
+    1.0,
+    28.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "HealthPickup",
+   "position": [
+    0,
+    0.6,
+    25.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    0,
+    3.5,
+    25.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    9.0,
+    7.5,
+    6.0
+   ]
+  },
+  {
+   "type": "Floor",
+   "position": [
+    25.0,
+    -0.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    1.0,
+    14.0
+   ],
+   "materialDirectory": "../../../assets/materials/Concrete/RoughConcrete"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    25.0,
+    2.0,
+    -7.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/RedBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    25.0,
+    2.0,
+    7.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/RedBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    32.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/RedBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    18.0,
+    2.0,
+    -4.5
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/RedBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    18.0,
+    2.0,
+    4.5
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/RedBricks"
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    29.0,
+    1.0,
+    4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    21.0,
+    1.0,
+    -4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "HealthPickup",
+   "position": [
+    25.0,
+    0.6,
+    -5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    25.0,
+    3.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    9.0,
+    8.5,
+    7.5
+   ]
+  },
+  {
+   "type": "Box",
+   "position": [
+    27.0,
+    0.75,
+    3
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Box",
+   "position": [
+    22.0,
+    0.6,
+    2
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Floor",
+   "position": [
+    -25.0,
+    -0.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    1.0,
+    14.0
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/BrushedMetal"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -25.0,
+    2.0,
+    -7.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -25.0,
+    2.0,
+    7.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -18.0,
+    2.0,
+    -4.5
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -18.0,
+    2.0,
+    4.5
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    5.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "Wall",
+   "position": [
+    -32.0,
+    2.0,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.70710678,
+    0.0,
+    0.70710678
+   ],
+   "size": [
+    14.0,
+    4.0,
+    0.5
+   ],
+   "materialDirectory": "../../../assets/materials/Bricks/GreyBricks"
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    -29.0,
+    1.0,
+    4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    -21.0,
+    1.0,
+    -4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "HealthPickup",
+   "position": [
+    -25.0,
+    0.6,
+    5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    -25.0,
+    3.5,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    7.5,
+    8.5,
+    9.5
+   ]
+  },
+  {
+   "type": "Sphere",
+   "position": [
+    -25.0,
+    1.0,
+    -3
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "materialDirectory": "../../../assets/materials/Metal/MetalPlates"
+  },
+  {
+   "type": "PlayerSpawn",
+   "position": [
+    0,
+    1.0,
+    3.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "EnemySpawner",
+   "position": [
+    5,
+    1.0,
+    -5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "type": "HealthPickup",
+   "position": [
+    -5,
+    0.6,
+    5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "type": "PointLight",
+   "position": [
+    0,
+    3.8,
+    0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "color": [
+    10.0,
+    9.5,
+    8.5
+   ]
+  }
+ ],
+ "decals": [
+  {
+   "texturePath": "../../../assets/decals/Manhole/ManholeCover004.png",
+   "position": [
+    0,
+    0.01,
+    0
+   ],
+   "rotationXYZW": [
+    -0.7071067811865476,
+    0.0,
+    0.0,
+    0.7071067811865476
+   ],
+   "sizeX": 1.4,
+   "sizeY": 1.4
+  },
+  {
+   "texturePath": "../../../assets/decals/Leaking/Leaking019C.png",
+   "position": [
+    0,
+    0.01,
+    -12.0
+   ],
+   "rotationXYZW": [
+    -0.7071067811865476,
+    0.0,
+    0.0,
+    0.7071067811865476
+   ],
+   "sizeX": 1.2,
+   "sizeY": 2.0
+  },
+  {
+   "texturePath": "../../../assets/decals/Leaking/Leaking012B.png",
+   "position": [
+    22.0,
+    0.01,
+    -3
+   ],
+   "rotationXYZW": [
+    -0.5000000000000001,
+    0.5000000000000001,
+    0.5000000000000001,
+    0.5000000000000001
+   ],
+   "sizeX": 1.0,
+   "sizeY": 1.6
+  },
+  {
+   "texturePath": "../../../assets/decals/RoadLines/RoadLines022A.png",
+   "position": [
+    0,
+    0.01,
+    29.0
+   ],
+   "rotationXYZW": [
+    -0.7071067811865476,
+    0.0,
+    0.0,
+    0.7071067811865476
+   ],
+   "sizeX": 2.0,
+   "sizeY": 2.0
+  }
+ ]
+}
