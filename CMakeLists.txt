@@ -15,14 +15,11 @@ file(
     GLOB HEADERS
     ./src/Animations/Components/Animation.hpp
 	./src/Animations/Components/AnimationBehavior.hpp
-	./src/Animations/Components/AnimationState.hpp
 	./src/Animations/Components/Bone.hpp
 	./src/Animations/Components/BoneCollection.hpp
 	./src/Animations/Components/BoneInstanceWeightBufferView.hpp
 	./src/Animations/Components/BoneMesh.hpp
-	./src/Animations/Components/BoneReference.hpp
 	./src/Animations/Components/MeshAnimation.hpp
-	./src/Animations/Components/MeshBoneCollection.hpp
 	./src/Animations/Components/MeshMorphAnimation.hpp
 	./src/Animations/Components/NodeAnimation.hpp
 	./src/Animations/Components/NodeBoneMesh.hpp
@@ -36,14 +33,12 @@ file(
 	./src/Animations/Components/VectorKey.hpp
 	./src/Animations/Components/VertexWeight.hpp
 	./src/Animations/Components/VertexWeightInstance.hpp
-	./src/Animations/Editors/AnimationSequencer.hpp
 	./src/Animations/Extensions.hpp
 	./src/Animations/Models/AnimationBehavior.hpp
 	./src/Animations/Models/BoneInstanceWeight.hpp
 	./src/Animations/Models/BoneMesh.hpp
 	./src/Animations/Models/BoneSpatial.hpp
 	./src/Animations/Models/SkinnedVertexRange.hpp
-	./src/Animations/Models/VertexWeight.hpp
 	./src/Animations/Models/VertexWeightPipelineOptions.hpp
 	./src/Animations/Pipelines/SkinningPipeline.hpp
 	./src/Animations/Resources/AnimationFrameResource.hpp
@@ -51,12 +46,24 @@ file(
 	./src/Animations/Systems/AnimationSystem.hpp
 	./src/Animations/Systems/BoneMeshSystem.hpp
 	./src/Animations/Systems/BoneSpatialSystem.hpp
-	./src/Animations/Systems/SkinnedMeshInstanceSystem.hpp
-	./src/Animations/Systems/VertexWeightSystem.hpp
 	./src/Applications/ApplicationState.hpp
+	./src/Applications/CrashDiagnostics.hpp
 	./src/Applications/Extentions.hpp
 	./src/Applications/Helpers.hpp
 	./src/Applications/Root.hpp
+	./src/Assets/AssetExporter.hpp
+	./src/Assets/AssetManager.hpp
+	./src/Assets/ComponentCodec.hpp
+	./src/Assets/Components/AnimationInstance.hpp
+	./src/Assets/Components/AttachmentPoint.hpp
+	./src/Assets/Components/BoneBindPose.hpp
+	./src/Assets/Components/Extremity.hpp
+	./src/Assets/Components/ExtremityCollection.hpp
+	./src/Assets/Components/ModelInstance.hpp
+	./src/Assets/Components/TentacleSet.hpp
+	./src/Assets/Extensions.hpp
+	./src/Assets/ImportConfig.hpp
+	./src/Assets/NativeAssetFormat.hpp
 	./src/BoundingVolumes/Components/AxisAlignedBoundingBox.hpp
 	./src/BoundingVolumes/Components/Draw.hpp
 	./src/BoundingVolumes/Components/HasDraw.hpp
@@ -108,6 +115,7 @@ file(
 	./src/Draws/Extentions.hpp
 	./src/Draws/Models/Draw.hpp
 	./src/Draws/Systems/IDrawSystem.hpp
+	./src/Editors/Components/Handle.hpp
 	./src/Editors/Components/Selected.hpp
 	./src/Engine/DescriptorSetAllocator.hpp
 	./src/Engine/DescriptorSetLayoutCache.hpp
@@ -140,11 +148,14 @@ file(
 	./src/implementations.hpp
 	./src/Lights/Components/DirectionalLight.hpp
 	./src/Lights/Components/Light.hpp
+	./src/Lights/Components/LightGizmo.hpp
 	./src/Lights/Components/LightPerspective.hpp
 	./src/Lights/Components/LightPerspectiveCollection.hpp
 	./src/Lights/Components/PointLight.hpp
 	./src/Lights/Components/Spotlight.hpp
+	./src/Lights/Components/SpotlightTarget.hpp
 	./src/Lights/Editors/LightEditor.hpp
+	./src/Lights/Editors/LightGizmoSystem.hpp
 	./src/Lights/Extensions.hpp
 	./src/Lights/Models/DirectionalLight.hpp
 	./src/Lights/Models/Light.hpp
@@ -235,6 +246,9 @@ file(
 	./src/Scenes/Renderers/SceneRenderer.hpp
 	./src/Scenes/Renderers/ShadowSceneRenderer.hpp
 	./src/Scenes/Systems/SceneSystem.hpp
+	./src/Skyboxes/Extensions.hpp
+	./src/Skyboxes/SkyboxLoader.hpp
+	./src/Skyboxes/Pipelines/SkyboxPipeline.hpp
 	./src/Spatials/Components/Spatial.hpp
 	./src/Spatials/Components/SpatialEditor.hpp
 	./src/Spatials/Extensions.hpp
@@ -269,16 +283,17 @@ file(
 
 file(
     GLOB SOURCES
-    ./src/Animations/Editors/AnimationSequencer.cpp
-	./src/Animations/Pipelines/SkinningPipeline.cpp
+    ./src/Animations/Pipelines/SkinningPipeline.cpp
 	./src/Animations/Resources/AnimationFrameResource.cpp
 	./src/Animations/Resources/AnimationResourceManager.cpp
-	./src/Animations/Systems/AnimationSystem.cpp
 	./src/Animations/Systems/BoneMeshSystem.cpp
 	./src/Animations/Systems/BoneSpatialSystem.cpp
-	./src/Animations/Systems/VertexWeightSystem.cpp
 	./src/Applications/Root.cpp
 	./src/Applications/Root.UserInterface.cpp
+	./src/Assets/AssetExporter.cpp
+	./src/Assets/AssetManager.cpp
+	./src/Assets/BuiltinCodecs.cpp
+	./src/Assets/ImportConfig.cpp
 	./src/BoundingVolumes/Components/AxisAlignedBoundingBox.cpp
 	./src/BoundingVolumes/Models/Vertex.cpp
 	./src/BoundingVolumes/Pipelines/BoundingVolumePipeline.cpp
@@ -295,6 +310,16 @@ file(
 	./src/Devices/Image.cpp
 	./src/Devices/Texture.cpp
 	./src/Devices/VulkanInstanceConfiguration.cpp
+	./src/Editors/DecalFactory.cpp
+	./src/Editors/MaterialLibrary.cpp
+	./src/Editors/MaterialTools.cpp
+	./src/Editors/Panels/AssetBrowserPanel.cpp
+	./src/Editors/Panels/DecalsPanel.cpp
+	./src/Editors/Panels/MaterialEditorPanel.cpp
+	./src/Editors/Panels/SkyboxPanel.cpp
+	./src/Editors/Panels/ToolPalette.cpp
+	./src/Editors/TextureAssetCache.cpp
+	./src/Editors/ViewportRaycast.cpp
 	./src/Engine/DescriptorSetAllocator.cpp
 	./src/Engine/DescriptorSetLayoutCache.cpp
 	./src/Engine/DescriptorSetLayoutCreateInfoEqualityComparer.cpp
@@ -305,15 +330,30 @@ file(
 	./src/Frustums/Models/Vertex.cpp
 	./src/Frustums/Pipelines/FrustumPipeline.cpp
 	./src/Frustums/Systems/FrustumSystem.cpp
+	./src/Game/Applications/GameApplication.cpp
+	./src/Game/Editors/PrefabPalette.cpp
+	./src/Game/Editors/ScenePalette.cpp
+	./src/Game/Levels/LevelSerializer.cpp
+	./src/Game/Levels/SceneCodecs.cpp
+	./src/Game/Levels/SceneSerializer.cpp
+	./src/Game/Prefabs/PrefabFactory.cpp
+	./src/Game/Prefabs/PrefabRegistry.cpp
+	./src/Game/Renderers/HudRenderer.cpp
+	./src/Game/Systems/LegRig.cpp
+	./src/Game/Systems/SkeletalIk.cpp
+	./src/Game/Systems/SkeletalLegRig.cpp
 	./src/GlmExtensions.cpp
+	./src/implementations.cpp
 	./src/Graphics/GlobalSystem.cpp
 	./src/Graphics/Graphics.cpp
+	./src/Graphics/Systems/GpuStatsSystem.cpp
 	./src/Graphics/SynchronizationState.cpp
 	./src/ImGui/imgui_impl_glfw.cpp
 	./src/ImGui/imgui_impl_nested.cpp
 	./src/ImGui/imgui_impl_vulkan.cpp
 	./src/ImGui/imgui_stdlib.cpp
 	./src/Lights/Editors/LightEditor.cpp
+	./src/Lights/Editors/LightGizmoSystem.cpp
 	./src/Lights/Systems/DirectionalLightSystem.cpp
 	./src/Lights/Systems/LightPerspectiveSystem.cpp
 	./src/Lights/Systems/LightSystem.cpp
@@ -324,7 +364,6 @@ file(
 	./src/Lines/Pipelines/LinePipeline.cpp
 	./src/Lines/Systems/LineSystem.cpp
 	./src/Loaders/AssimpLoader.cpp
-	./src/main.cpp
 	./src/Materials/Systems/MaterialSystem.cpp
 	./src/Meshes/Pipelines/MeshPipeline.cpp
 	./src/Meshes/Pipelines/ShadowMeshPipeline.cpp
@@ -348,6 +387,8 @@ file(
 	./src/Scenes/Renderers/SceneRenderer.cpp
 	./src/Scenes/Renderers/ShadowSceneRenderer.cpp
 	./src/Scenes/Systems/SceneSystem.cpp
+	./src/Skyboxes/SkyboxLoader.cpp
+	./src/Skyboxes/Pipelines/SkyboxPipeline.cpp
 	./src/Spatials/Components/SpatialEditor.cpp
 	./src/Spatials/Systems/SpatialSystem.cpp
 	./src/Stores/Store.cpp
@@ -377,7 +418,11 @@ file(
     "src/BoundingVolumes/Shaders/BoundingVolume.frag"
     "src/Frustums/Shaders/Frustum.vert"
     "src/Frustums/Shaders/Frustum.frag"
+    "src/Skyboxes/Shaders/Skybox.vert"
+    "src/Skyboxes/Shaders/Skybox.frag"
     "src/Animations/Shaders/Skinning.comp"
+    "src/Game/Shaders/Hud.vert"
+    "src/Game/Shaders/Hud.frag"
 )
 
 foreach (GLSL ${GLSL_SOURCES})
@@ -397,8 +442,19 @@ add_custom_target(
     DEPENDS ${SPIRV_BINARIES}
 )
 
-add_executable(drk ${HEADERS} ${SOURCES})
-add_dependencies(drk Shaders)
+add_library(drkengine STATIC ${HEADERS} ${SOURCES})
+add_dependencies(drkengine Shaders)
+
+add_executable(drk ./src/main.cpp)
+target_link_libraries(drk PRIVATE drkengine)
+
+# Games: one executable per game, each linking the engine and deriving from
+# Game::Applications::GameApplication. A game lives in its own src/<Name>/
+# directory and registers its target in a <name>.cmake file included here
+# (OPTIONAL: a game directory that is absent on this branch is skipped).
+include(src/Sample/sample.cmake)
+include(src/Doomlike/doomlike.cmake OPTIONAL)
+
 file (GENERATE OUTPUT settings.json INPUT ${PROJECT_SOURCE_DIR}/settings.json)
 file (GENERATE OUTPUT imgui.ini INPUT ${PROJECT_SOURCE_DIR}/imgui.ini)
 
@@ -423,28 +479,28 @@ get_target_property(JOLT_INTERFACE_DEFINITIONS Jolt::Jolt INTERFACE_COMPILE_DEFI
 list(FILTER JOLT_INTERFACE_DEFINITIONS EXCLUDE REGEX "_HAS_EXCEPTIONS")
 set_target_properties(Jolt::Jolt PROPERTIES INTERFACE_COMPILE_DEFINITIONS "${JOLT_INTERFACE_DEFINITIONS}")
 
-target_include_directories(drk SYSTEM PUBLIC ${Vulkan_INCLUDE_DIRS})
-target_include_directories(drk SYSTEM PUBLIC ${stb_INCLUDE_DIRS})
-target_include_directories(drk SYSTEM PUBLIC ${IMGUI_INCLUDE_DIR} ${IMGUI_INCLUDE_DIR}/backends)
-target_include_directories(drk SYSTEM PUBLIC ${imgui-filebrowser})
-target_include_directories(drk SYSTEM PUBLIC ${nlohmann_json_INCLUDE_DIRS})
-target_include_directories(drk SYSTEM PUBLIC ${nameof_INCLUDE_DIRS})
-target_include_directories(drk SYSTEM PUBLIC ${Taskflow_INCLUDE_DIRS})
-target_include_directories(drk SYSTEM PUBLIC ${Jolt_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${Vulkan_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${stb_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${IMGUI_INCLUDE_DIR} ${IMGUI_INCLUDE_DIR}/backends)
+target_include_directories(drkengine SYSTEM PUBLIC ${imgui-filebrowser})
+target_include_directories(drkengine SYSTEM PUBLIC ${nlohmann_json_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${nameof_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${Taskflow_INCLUDE_DIRS})
+target_include_directories(drkengine SYSTEM PUBLIC ${Jolt_INCLUDE_DIRS})
 
-target_link_libraries(drk PRIVATE ${Vulkan_LIBRARIES})
-target_link_libraries(drk PRIVATE GPUOpen::VulkanMemoryAllocator)
-target_link_libraries(drk PRIVATE glfw)
-target_link_libraries(drk PRIVATE EnTT::EnTT)
-target_link_libraries(drk PRIVATE glm::glm)
-target_link_libraries(drk PRIVATE assimp::assimp)
-target_link_libraries(drk PRIVATE imgui)
-target_link_libraries(drk PRIVATE fmt::fmt-header-only)
-target_link_libraries(drk PRIVATE nlohmann_json)
-target_link_libraries(drk PRIVATE Taskflow::Taskflow)
-target_link_libraries(drk PRIVATE Jolt::Jolt)
-#target_link_libraries(drk PUBLIC fruit)
-target_link_libraries(drk PUBLIC ${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib/fruit.lib)
+target_link_libraries(drkengine PUBLIC ${Vulkan_LIBRARIES})
+target_link_libraries(drkengine PUBLIC GPUOpen::VulkanMemoryAllocator)
+target_link_libraries(drkengine PUBLIC glfw)
+target_link_libraries(drkengine PUBLIC EnTT::EnTT)
+target_link_libraries(drkengine PUBLIC glm::glm)
+target_link_libraries(drkengine PUBLIC assimp::assimp)
+target_link_libraries(drkengine PUBLIC imgui)
+target_link_libraries(drkengine PUBLIC fmt::fmt-header-only)
+target_link_libraries(drkengine PUBLIC nlohmann_json)
+target_link_libraries(drkengine PUBLIC Taskflow::Taskflow)
+target_link_libraries(drkengine PUBLIC Jolt::Jolt)
+target_link_libraries(drkengine PUBLIC ${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib/fruit.lib)
 
-target_include_directories(drk SYSTEM PUBLIC ${imguizmo_INCLUDE_DIR})
-target_link_libraries(drk PRIVATE imguizmo)
+target_include_directories(drkengine SYSTEM PUBLIC ${imguizmo_INCLUDE_DIR})
+target_link_libraries(drkengine PUBLIC imguizmo)
+target_link_libraries(drkengine PUBLIC meshoptimizer)
