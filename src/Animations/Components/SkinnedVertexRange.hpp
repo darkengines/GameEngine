@@ -1,3 +1,5 @@
+#pragma once
+
 #include "../../Stores/StoreItem.hpp"
 #include "../../Meshes/Vertex.hpp"
 

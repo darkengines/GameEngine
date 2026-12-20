@@ -90,15 +90,18 @@ namespace drk::Animations::Pipelines {
 		skinningShaderModule = deviceContext.CreateShaderModule("shaders/spv/Skinning.comp.spv");
 	}
 	void SkinningPipeline::bind(const vk::CommandBuffer& commandBuffer) {
-		auto& frameState = engineState.getCurrentFrameState();
 		std::array<vk::DescriptorSet, 5> descriptorSets{
 			animationResourceManager.skinnedVertexRangeDescriptorSet,
 			animationResourceManager.vertexWeightDescriptorSet,
 			animationResourceManager.vertexBufferDescriptorSet,
-			animationResourceManager.frameResources[engineState.getFrameIndex()].skinnedMeshDescriptorSet,
+			// Copy 0 on purpose: the range SSBOs bake copy 0's array elements and
+			// the draws consume copy 0 (see AnimationSystem/MeshSystem); binding a
+			// per-frame set here would make compute and render target different
+			// buffers on alternating frames.
+			animationResourceManager.frameResources[0].skinnedMeshDescriptorSet,
 			engineState.getCurrentFrameState().storeDescriptorSet
 		};
-		frameState.commandBuffer.bindDescriptorSets(
+		commandBuffer.bindDescriptorSets(
 			vk::PipelineBindPoint::eCompute,
 			pipelineLayout,
 			0,

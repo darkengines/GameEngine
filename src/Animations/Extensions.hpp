@@ -8,7 +8,6 @@
 #include "../Devices/Extensions.hpp"
 #include "../Engine/Extensions.hpp"
 #include "../Extensions.hpp"
-#include "Editors/AnimationSequencer.hpp"
 #include "Pipelines/SkinningPipeline.hpp"
 #include "Resources/AnimationResourceManager.hpp"
 #include "Systems/AnimationSystem.hpp"
@@ -16,16 +15,8 @@
 #include "Systems/BoneSpatialSystem.hpp"
 
 namespace drk::Animations {
-	fruit::Component<Systems::AnimationSystem,
-		  Systems::BoneMeshSystem,
-		  Systems::BoneSpatialSystem,
-		  std::function<std::unique_ptr<Editors::AnimationSequencer>()>>
-	addAnimation() {
+	fruit::Component<Systems::AnimationSystem, Systems::BoneMeshSystem, Systems::BoneSpatialSystem> addAnimation() {
 		return fruit::createComponent()
-			.registerFactory<std::unique_ptr<Animations::Editors::AnimationSequencer>(
-				entt::registry & registry, Systems::AnimationSystem & animationSystem)>(
-				[](entt::registry& registry, Animations::Systems::AnimationSystem& animationSystem)
-				{ return std::make_unique<Editors::AnimationSequencer>(registry, animationSystem); })
 			.registerConstructor<Systems::AnimationSystem(entt::registry&,
 				Devices::DeviceContext&,
 				Engine::EngineState&,

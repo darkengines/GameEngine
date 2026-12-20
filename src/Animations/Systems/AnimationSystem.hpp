@@ -1,6 +1,8 @@
 #pragma once
+#include <cmath>
 #include <entt/entt.hpp>
 #include <glm/glm.hpp>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -19,7 +21,6 @@
 #include "../../Spatials/Systems/SpatialSystem.hpp"
 #include "../../Stores/Models/StoreItemLocation.hpp"
 #include "../Components/Animation.hpp"
-#include "../Components/AnimationState.hpp"
 #include "../Components/Bone.hpp"
 #include "../Components/BoneCollection.hpp"
 #include "../Components/BoneInstanceWeightBufferView.hpp"
@@ -41,9 +42,6 @@ namespace drk::Animations::Systems {
 			entt::registry& registry;
 			Devices::DeviceContext& deviceContext;
 			Engine::EngineState& engineState;
-			std::vector<Devices::Buffer> buffers;
-			Engine::DescriptorSetAllocator& descriptorSetAllocator;
-			Engine::DescriptorSetLayoutCache& descriptorSetLayoutCache;
 			Animations::Resources::AnimationResourceManager& animationResourceManager;
 			Pipelines::SkinningPipeline& skinningPipeline;
 
@@ -56,19 +54,8 @@ namespace drk::Animations::Systems {
 				: registry(registry),
 				  deviceContext(deviceContext),
 				  engineState(engineState),
-				  descriptorSetAllocator(descriptorSetAllocator),
-				  descriptorSetLayoutCache(descriptorSetLayoutCache),
 				  animationResourceManager(animationResourceManager),
-				  skinningPipeline(skinningPipeline) {
-				auto skinnedMeshInstances =
-					registry.view<Components::SkinnedMeshInstance, Nodes::Components::NodeMesh, Components::SkinnedBufferView>(
-						entt::exclude<Components::BoneInstanceWeightBufferView>);
-			}
-			~AnimationSystem() {
-				for (const auto buffer : buffers) {
-					Devices::Device::destroyBuffer(deviceContext.Allocator, buffer);
-				}
-			}
+				  skinningPipeline(skinningPipeline) {}
 			void storeMeshes() {
 				auto view = registry.view<Nodes::Components::NodeMesh, Animations::Components::Skinned>(
 						entt::exclude<Components::SkinnedBufferView>);
@@ -112,17 +99,44 @@ namespace drk::Animations::Systems {
 					skinnedMeshInstance.skinnedVertices.end(),
 					boneInstanceWeights.data(),
 					[&](const Components::VertexWeightInstance& vertexWeightInstance) {
-						const auto& [boneInstanceStoreItem, boneSpatialStoreItem] =
-							registry.get<Stores::StoreItem<Nodes::Models::Node>, Stores::StoreItem<Models::BoneSpatial>>(
-							vertexWeightInstance.boneInstanceEntity);
-						const auto& spatial = registry.get<Spatials::Components::Spatial<Spatials::Components::Relative>>(
-								vertexWeightInstance.boneInstanceEntity);
-						auto boneStoreItem = registry.get<Stores::StoreItem<Models::BoneMesh>>(vertexWeightInstance.boneEntity);
-						return Models::BoneInstanceWeight{ .boneInstanceStoreItemLocation =
-									boneInstanceStoreItem.frameStoreItems[frameIndex],
-								.boneInstanceSpatialStoreItemLocation = boneSpatialStoreItem.frameStoreItems[frameIndex],
-								.boneMeshStoreItemLocation = boneStoreItem.frameStoreItems[frameIndex],
-								.weight = vertexWeightInstance.weight };
+						// Defensive: these StoreItem<T>s are normally created
+						// by this same frame's earlier, sequential "Store
+						// allocation" pass, but a bone entity that hasn't been
+						// through it yet (or was destroyed/recycled between
+						// when skinnedVertices was populated and now) makes
+						// registry.get<T> undefined behavior - not an
+						// exception, a read of whatever memory happens to sit
+						// where the component array's next slot would be.
+						// Found via "the game doesn't start": an intermittent,
+						// Release-only, debugger-resistant segfault landing
+						// here, confirmed with a symbolized in-process stack
+						// trace (Game/main.cpp gained the same crash
+						// diagnostics drk.exe already had, specifically
+						// because this bug is masked almost every time under
+						// an attached debugger - 14+ cdb attempts across two
+						// build configs never caught it, while direct runs
+						// crashed 60-100% of the time). try_get + a
+						// zero-valued fallback turns a process crash into, at
+						// worst, one frame of a skinned mesh's vertices
+						// binding to bone slot 0 - the deeper reason the bone
+						// entity isn't ready yet is a separate, pre-existing
+						// animation-pipeline question not chased down here,
+						// but a stale/wrong bone weight for a single frame is
+						// a vastly preferable failure mode to taking the
+						// whole game down.
+						const auto *boneInstanceStoreItem =
+							registry.try_get<Stores::StoreItem<Nodes::Models::Node>>(vertexWeightInstance.boneInstanceEntity);
+						const auto *boneSpatialStoreItem =
+							registry.try_get<Stores::StoreItem<Models::BoneSpatial>>(vertexWeightInstance.boneInstanceEntity);
+						const auto *boneStoreItem =
+							registry.try_get<Stores::StoreItem<Models::BoneMesh>>(vertexWeightInstance.boneEntity);
+						if (!boneInstanceStoreItem || !boneSpatialStoreItem || !boneStoreItem)
+							return Models::BoneInstanceWeight{};
+						return Models::BoneInstanceWeight{
+							.boneInstanceStoreItemLocation = boneInstanceStoreItem->frameStoreItems[frameIndex],
+							.boneInstanceSpatialStoreItemLocation = boneSpatialStoreItem->frameStoreItems[frameIndex],
+							.boneMeshStoreItemLocation = boneStoreItem->frameStoreItems[frameIndex],
+							.weight = vertexWeightInstance.weight };
 					});
 						boneInstanceWeightBuffers.emplace_back(std::move(boneInstanceWeights));
 					});
@@ -160,6 +174,12 @@ namespace drk::Animations::Systems {
 						skinnedMeshInstance.skinnedVertexRanges.end(),
 						skinnedVertexRanges.data(),
 						[&](const Components::SkinnedVertexRange& skinnedVertexRange) {
+							// Single-buffered on purpose for now: the ranges, the
+							// compute descriptor binding and the draw consumption all
+							// target copy 0 (see SkinningPipeline::bind and
+							// MeshSystem::emitDraws); the updateSkins barriers order
+							// access across frames. Proper per-frame double buffering
+							// comes with the pose-pipeline rework.
 							return Models::SkinnedVertexRange{ .vertexBufferIndex = skinnedBufferView.bufferArrayElement,
 									.vertexBufferItemOffset =
 										static_cast<uint32_t>(skinnedBufferView.bufferView.byteOffset / sizeof(Meshes::Vertex)),
@@ -192,6 +212,23 @@ namespace drk::Animations::Systems {
 
 			void updateSkins(vk::CommandBuffer commandBuffer) {
 				auto view = registry.view<Components::SkinnedVertexRangeBufferView>();
+				if (view.begin() == view.end())
+					return;
+
+				// The skinned vertex buffers are read as vertex input by earlier
+				// submissions (previous frames) and by this frame's render pass
+				// after the dispatches; both hazards need explicit barriers.
+				vk::MemoryBarrier computeWriteBarrier{
+					.srcAccessMask = vk::AccessFlagBits::eNone,
+					.dstAccessMask = vk::AccessFlagBits::eShaderWrite,
+				};
+				commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eVertexInput,
+					vk::PipelineStageFlagBits::eComputeShader,
+					{},
+					{ computeWriteBarrier },
+					{},
+					{});
+
 				skinningPipeline.bind(commandBuffer);
 				view.each(
 					[&commandBuffer, this](
@@ -204,34 +241,119 @@ namespace drk::Animations::Systems {
 						skinningPipeline.setOptions(commandBuffer, { skinnedVertexRangeBufferView.bufferIndex, itemOffset, rangeCount });
 						commandBuffer.dispatch(dispatchCount, 1, 1);
 					});
+
+				vk::MemoryBarrier vertexReadBarrier{
+					.srcAccessMask = vk::AccessFlagBits::eShaderWrite,
+					.dstAccessMask = vk::AccessFlagBits::eVertexAttributeRead,
+				};
+				commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eComputeShader,
+					vk::PipelineStageFlagBits::eVertexInput,
+					{},
+					{ vertexReadBarrier },
+					{},
+					{});
 			}
 
-			void updateAnimations() {
-				auto skinnedObjectMeshView =
-					registry.view<Animations::Components::AnimationState, Animations::Components::NodeAnimation>();
-				skinnedObjectMeshView.each(
-					[this](entt::entity objectMeshEntity,
-						Animations::Components::AnimationState& animationState,
-						const Animations::Components::NodeAnimation& nodeAnimation) {
-						if (nodeAnimation.nodeEntity == entt::null)
+			// deltaTime: this frame's duration in seconds (Application passes
+			// applicationState.frameTime, the same value every other
+			// per-frame system already steps with).
+			void updateAnimations(float deltaTime) {
+				// Pass 1: advance every playing clip's own local time. This
+				// is deliberately not the engine clock - a per-clip playhead
+				// is what makes pause/scrub/stop/rename possible from the
+				// editor's Animations panel (Root::renderAnimations)
+				// instead of every clip auto-looping forever the instant it
+				// exists (the old behavior: time was read straight off
+				// engineState.getDuration(), with no playing/paused state at
+				// all).
+				registry.view<Components::Animation>().each([deltaTime](Components::Animation& animation) {
+					if (!animation.playing || animation.duration <= 0.0)
 						return;
-						const Components::Animation& animation =
-							registry.get<Animations::Components::Animation>(nodeAnimation.animationEntity);
-						auto& nodeSpatial = registry.get_or_emplace<Spatials::Components::Spatial<Spatials::Components::Relative>>(
-								nodeAnimation.nodeEntity);
+					animation.time += static_cast<double>(deltaTime) * animation.speed;
+					if (animation.loop) {
+						animation.time = std::fmod(animation.time, animation.duration);
+						if (animation.time < 0.0)
+							animation.time += animation.duration;
+					} else if (animation.time >= animation.duration) {
+						animation.time = animation.duration;
+						animation.playing = false;
+					}
+				});
 
-						auto position = glm::make_vec3(nodeSpatial.position);
-						auto scaling = glm::make_vec3(nodeSpatial.scale);
-						auto rotation = nodeSpatial.rotation;
-						auto time = std::chrono::duration<double, std::milli>(engineState.getDuration()).count();
-						update(time, nodeAnimation, animation, position, rotation, scaling);
-
-						nodeSpatial.position = glm::vec4(position, 1);
-						nodeSpatial.rotation = rotation;
-						nodeSpatial.scale = glm::vec4(scaling, 0);
-
-						Spatials::Systems::SpatialSystem::makeDirty(registry, nodeAnimation.nodeEntity);
+				// Pass 2 (the blending system): gather every active channel
+				// per target bone - "active" meaning its owning Animation is
+				// playing. A bone with zero active channels is left
+				// completely untouched (whatever a procedural system like
+				// SkeletalLegRig wrote there stands), which is what lets
+				// keyframe playback coexist with IK on a disjoint bone set
+				// instead of the two clobbering each other every frame like
+				// before. A bone with more than one active channel (either
+				// several full-body clips overlapping, or a partial clip
+				// like a weapon animation sharing bones with something else)
+				// blends by Animation::weight, normalized across just that
+				// bone's active channels.
+				std::unordered_map<entt::entity, std::vector<entt::entity>> channelsByNode;
+				registry.view<Animations::Components::NodeAnimation>().each(
+					[this, &channelsByNode](entt::entity nodeAnimationEntity, const Animations::Components::NodeAnimation& nodeAnimation) {
+						if (nodeAnimation.nodeEntity == entt::null)
+							return;
+						if (!registry.get<Components::Animation>(nodeAnimation.animationEntity).playing)
+							return;
+						channelsByNode[nodeAnimation.nodeEntity].push_back(nodeAnimationEntity);
 					});
+
+				for (const auto& [targetNode, channelEntities] : channelsByNode) {
+					float totalWeight = 0.0f;
+					for (auto channelEntity : channelEntities) {
+						const auto& nodeAnimation = registry.get<Animations::Components::NodeAnimation>(channelEntity);
+						totalWeight += registry.get<Components::Animation>(nodeAnimation.animationEntity).weight;
+					}
+					if (totalWeight <= 0.0f)
+						totalWeight = 1.0f;
+
+					glm::vec3 blendedPosition(0.0f);
+					glm::vec3 blendedScale(0.0f);
+					glm::quat firstRotation = glm::identity<glm::quat>();
+					glm::quat blendedRotationSum(0.0f, 0.0f, 0.0f, 0.0f);
+					bool firstRotationSet = false;
+
+					for (auto channelEntity : channelEntities) {
+						const auto& nodeAnimation = registry.get<Animations::Components::NodeAnimation>(channelEntity);
+						const auto& animation = registry.get<Components::Animation>(nodeAnimation.animationEntity);
+						const float normalizedWeight = animation.weight / totalWeight;
+
+						glm::vec3 position(0.0f);
+						glm::vec3 scaling(1.0f);
+						glm::quat rotation = glm::identity<glm::quat>();
+						// Key times/durations are in Assimp ticks; convert
+						// this clip's own local time (seconds) using its
+						// tick rate.
+						const auto ticksPerSecond = animation.ticksPerSecond != 0.0 ? animation.ticksPerSecond : 25.0;
+						update(animation.time * ticksPerSecond, nodeAnimation, animation, position, rotation, scaling);
+
+						blendedPosition += position * normalizedWeight;
+						blendedScale += scaling * normalizedWeight;
+						if (!firstRotationSet) {
+							firstRotation = rotation;
+							firstRotationSet = true;
+						} else if (glm::dot(firstRotation, rotation) < 0.0f) {
+							rotation = -rotation;
+						}
+						blendedRotationSum += glm::quat(rotation.w * normalizedWeight,
+							rotation.x * normalizedWeight,
+							rotation.y * normalizedWeight,
+							rotation.z * normalizedWeight);
+					}
+					if (glm::dot(blendedRotationSum, blendedRotationSum) < 1e-12f)
+						blendedRotationSum = firstRotation;
+
+					auto& nodeSpatial =
+						registry.get_or_emplace<Spatials::Components::Spatial<Spatials::Components::Relative>>(targetNode);
+					nodeSpatial.position = glm::vec4(blendedPosition, 1);
+					nodeSpatial.rotation = glm::normalize(blendedRotationSum);
+					nodeSpatial.scale = glm::vec4(blendedScale, 0);
+					Spatials::Systems::SpatialSystem::makeDirty(registry, targetNode);
+				}
 			}
 
 			void update(double time,
@@ -240,7 +362,6 @@ namespace drk::Animations::Systems {
 				glm::vec3& position,
 				glm::quat& rotation,
 				glm::vec3& scaling) {
-				auto isOver = time / animation.duration >= 1.0;
 				time = std::fmod(time, animation.duration);
 
 				if (nodeAnimation.positionKeys.size() > 1) {

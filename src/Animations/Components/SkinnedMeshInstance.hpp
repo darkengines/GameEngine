@@ -1,3 +1,5 @@
+#pragma once
+
 #include "./VertexWeightInstance.hpp"
 #include "./SkinnedVertexRange.hpp"
 #include <vector>
