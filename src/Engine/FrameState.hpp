@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mutex>
 #include <typeindex>
 #include <unordered_map>
 #include <vulkan/vulkan.hpp>
@@ -55,8 +56,17 @@ namespace drk::Engine {
 			FrameState(FrameState&& frameState) noexcept;
 			~FrameState();
 
+			// Stores and UniformStores are created lazily, and the storage and
+			// draw systems reach them from parallel frame-graph tasks: every
+			// access to the two maps (and to the shared StoreBufferAllocator
+			// behind AddItem) goes through this lock. Unsynchronized, two first
+			// uses racing corrupted the maps - seen as a rare crash in
+			// ~FrameState at shutdown.
+			std::mutex storesMutex;
+
 			template<typename T>
 			Stores::StoreItemLocation<T> AddStoreItem() {
+				std::scoped_lock lock(storesMutex);
 				auto typeIndex = std::type_index(typeid(T));
 				auto keyValuePair = Stores.find(typeIndex);
 				Stores::Store<T>* store;
@@ -79,6 +89,7 @@ namespace drk::Engine {
 			// location it obtained from this same FrameState).
 			template<typename T>
 			void RemoveStoreItem(const Stores::StoreItemLocation<T>& location) {
+				std::scoped_lock lock(storesMutex);
 				auto typeIndex = std::type_index(typeid(T));
 				auto* store = reinterpret_cast<Stores::Store<T>*>(Stores.at(typeIndex).get());
 				store->RemoveItem(location);
@@ -86,6 +97,7 @@ namespace drk::Engine {
 
 			template<typename TModel>
 			Stores::UniformStore<TModel>& getUniformStore() {
+				std::scoped_lock lock(storesMutex);
 				auto typeIndex = std::type_index(typeid(TModel));
 				auto keyValuePair = UniformStores.find(typeIndex);
 				Stores::UniformStore<TModel>* store;
