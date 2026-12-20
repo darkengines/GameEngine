@@ -450,10 +450,14 @@ target_link_libraries(drk PRIVATE drkengine)
 
 # Games: one executable per game, each linking the engine and deriving from
 # Game::Applications::GameApplication. A game lives in its own src/<Name>/
-# directory and registers its target in a <name>.cmake file included here
-# (OPTIONAL: a game directory that is absent on this branch is skipped).
-include(src/Sample/sample.cmake)
-include(src/Doomlike/doomlike.cmake OPTIONAL)
+# directory and registers its target in a src/<Name>/<name>.cmake file. Those
+# files are discovered, not listed: CONFIGURE_DEPENDS makes the build re-run
+# CMake when one appears or disappears (new game, or switching between main
+# and a game branch), which a plain include() of a missing file would not.
+file(GLOB DRK_GAME_CMAKE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*/*.cmake")
+foreach(DRK_GAME_CMAKE_FILE IN LISTS DRK_GAME_CMAKE_FILES)
+	include(${DRK_GAME_CMAKE_FILE})
+endforeach()
 
 file (GENERATE OUTPUT settings.json INPUT ${PROJECT_SOURCE_DIR}/settings.json)
 file (GENERATE OUTPUT imgui.ini INPUT ${PROJECT_SOURCE_DIR}/imgui.ini)

@@ -19,9 +19,10 @@ Read [AGENTS.md](../AGENTS.md) first for the build recipe and its traps.
 
 1. Copy `src/Sample/` to `src/MyGame/`; rename `sample.cmake` →
    `mygame.cmake`, the `drksample` target and the `drk::Sample` namespace.
-2. Add `include(src/MyGame/mygame.cmake)` next to the sample's line in the
-   root `CMakeLists.txt`. Source lists are **explicit, not globbed**: every
-   new `.cpp` must be listed in your `.cmake` file.
+2. Nothing to register: the root `CMakeLists.txt` includes every
+   `src/<Name>/<name>.cmake` it finds. Source lists inside it are
+   **explicit, not globbed**: every new `.cpp` must be listed in your
+   `.cmake` file.
 3. Reconfigure and build: `cmake --preset x64-release-windows` then
    `cmake --build out\build\x64-release-windows --target mygame`.
 4. Run it **from the build directory** (shaders and settings live there):
