@@ -5,6 +5,7 @@
 
 #include "../../Devices/Buffer.hpp"
 #include "../../Devices/BufferUploadResult.hpp"
+#include "../../Devices/Device.hpp"
 #include "../../Devices/DeviceContext.hpp"
 
 namespace drk::Buffers::Resources {
@@ -31,5 +32,11 @@ namespace drk::Buffers::Resources {
 
 				return uploadResult;
 			}
+
+			// One entry per upload() batch (vertex and index buffers are
+			// separate batches, and every mesh uploaded together in the same
+			// batch shares one buffer) - a lower bound on distinct geometry
+			// VkBuffers, not one-per-mesh.
+			uint32_t getBufferCount() const { return static_cast<uint32_t>(buffers.size()); }
 	};
 }  // namespace drk::Buffers::Resources

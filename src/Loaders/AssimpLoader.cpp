@@ -13,11 +13,9 @@
 #include <glm/gtx/vector_angle.hpp>
 
 #include "../Animations/Components/Animation.hpp"
-#include "../Animations/Components/AnimationState.hpp"
 #include "../Animations/Components/Bone.hpp"
 #include "../Animations/Components/BoneCollection.hpp"
 #include "../Animations/Components/BoneMesh.hpp"
-#include "../Animations/Components/MeshBoneCollection.hpp"
 #include "../Animations/Components/NodeBoneMesh.hpp"
 #include "../Animations/Components/RootBoneInstanceReference.hpp"
 #include "../Animations/Components/Skinned.hpp"
@@ -78,7 +76,6 @@ namespace drk::Loaders {
 
 		loadLights(aiLights, lightMap, registry, loadResult);
 		loadCameras(aiCameras, cameraMap, registry, loadResult);
-		loadSkeletons(aiSkeletons, loadResult, registry);
 		loadAnimations(aiAnimations, aiNodeNameNodeAnimationMap, loadResult, registry);
 
 		std::unordered_map<const aiNode*, entt::entity> cache;
@@ -298,12 +295,8 @@ namespace drk::Loaders {
 		for (auto aiMeshIndex = 0u; aiMeshIndex < aiMeshes.size(); aiMeshIndex++) {
 			const auto &aiMesh = aiMeshes[aiMeshIndex];
 			auto meshEntity = registry.create();
-			std::span<aiAnimMesh*> aiMeshAnims(aiMesh->mAnimMeshes, aiMesh->mNumAnimMeshes);
-			for (const aiAnimMesh *aiAnimMesh : aiMeshAnims) {
-			}
 			if (aiMesh->HasBones()) {
 				std::vector<entt::entity> boneEntities(aiMesh->mNumBones);
-				registry.emplace<Animations::Components::MeshAnimation>(meshEntity);
 				const std::span<aiBone*> aiBones(aiMesh->mBones, aiMesh->mNumBones);
 				uint32_t boneIndex = 0;
 				for (const auto &aiBone : aiBones) {
@@ -427,18 +420,6 @@ namespace drk::Loaders {
 		}
 	}
 
-	void AssimpLoader::loadSkeletons(std::span<aiSkeleton*> aiSkeletons,
-		LoadResult &loadResult,
-		entt::registry &registry) const {
-		for (const auto &aiSkeleton : aiSkeletons) {
-			entt::entity skeletonEntity = registry.create();
-			std::span<aiSkeletonBone*> aiSkeletonBones(aiSkeleton->mBones, aiSkeleton->mNumBones);
-			for (const auto &aiSkeletonBone : aiSkeletonBones) {
-				auto x = aiSkeletonBone->mArmature;
-			}
-		}
-	}
-
 	void AssimpLoader::loadAnimations(std::span<aiAnimation*> aiAnimations,
 		std::unordered_map<std::string, entt::entity>& nodeNameAnimationMap,
 		LoadResult &loadResult,
@@ -488,8 +469,8 @@ namespace drk::Loaders {
 					return Animations::Components::VectorKey{.time = aiVectorKey.mTime,
 							.vector = glm::vec3{aiVectorKey.mValue.x, aiVectorKey.mValue.y, aiVectorKey.mValue.z}};
 				});
-					std::sort(nodeAnimation.rotationKeys.begin(),
-				nodeAnimation.rotationKeys.end(),
+					std::sort(nodeAnimation.scalingKeys.begin(),
+				nodeAnimation.scalingKeys.end(),
 				[](const auto & left, const auto right) { return left.time < right.time; });
 					std::transform(aiRotationKeys.begin(),
 				aiRotationKeys.end(),
@@ -498,28 +479,15 @@ namespace drk::Loaders {
 					return Animations::Components::QuatKey{.time = aiQuatKey.mTime,
 							.quat = glm::quat{aiQuatKey.mValue.w, aiQuatKey.mValue.x, aiQuatKey.mValue.y, aiQuatKey.mValue.z}};
 				});
-					std::sort(nodeAnimation.scalingKeys.begin(),
-				nodeAnimation.scalingKeys.end(),
+					std::sort(nodeAnimation.rotationKeys.begin(),
+				nodeAnimation.rotationKeys.end(),
 				[](const auto & left, const auto right) { return left.time < right.time; });
 					entt::entity nodeAnimationEntity = registry.create();
 					registry.emplace<Animations::Components::NodeAnimation>(nodeAnimationEntity, nodeAnimation);
-					registry.emplace<Animations::Components::AnimationState>(nodeAnimationEntity, 0.0);
 					nodeNameAnimationMap[loadResult.getEntityExternalId(std::string(aiChannel->mNodeName.C_Str()))] =
 						nodeAnimationEntity;
 					return nodeAnimation;
 				});
-			std::span<aiMeshAnim*> aiMeshChannels(aiAnimation->mMeshChannels, aiAnimation->mNumMeshChannels);
-			for (const auto &aiMeshChannel : aiMeshChannels) {
-				std::span<aiMeshKey> aiMeshKeys(aiMeshChannel->mKeys, aiMeshChannel->mNumKeys);
-				for (const auto &aiMeshKey : aiMeshKeys) {
-				}
-			}
-			std::span<aiMeshMorphAnim*> aiMorphMeshChannels(aiAnimation->mMorphMeshChannels, aiAnimation->mNumMorphMeshChannels);
-			for (const auto &aiMeshMorphChannel : aiMorphMeshChannels) {
-				std::span<aiMeshMorphKey> aiMeshMorphKeys(aiMeshMorphChannel->mKeys, aiMeshMorphChannel->mNumKeys);
-				for (const auto &aiMeshMorphKey : aiMeshMorphKeys) {
-				}
-			}
 			registry.emplace<Animations::Components::Animation>(animationEntity, animation);
 		}
 	}
@@ -633,10 +601,12 @@ namespace drk::Loaders {
 				loadResult.pointLights.emplace_back(pointLight);
 			}
 			if (aiLight->mType == aiLightSourceType::aiLightSource_DIRECTIONAL) {
-				Lights::Components::LightPerspective lightPerspective{
-					.relativeFront = {aiLight->mDirection.x, aiLight->mDirection.y, aiLight->mDirection.z, 0},
-					.relativeUp = {aiLight->mUp.x, aiLight->mUp.y, aiLight->mUp.z, 0}};
+				// Cascade perspectives are created lazily by
+				// DirectionalLightSystem; only the direction is authored here.
 				Lights::Components::DirectionalLight directionalLight;
+				glm::vec3 direction{ aiLight->mDirection.x, aiLight->mDirection.y, aiLight->mDirection.z };
+				if (glm::length(direction) > 0.001f)
+					directionalLight.direction = glm::normalize(direction);
 
 				Spatials::Components::Spatial<Spatials::Components::Relative> lightSpatial{
 					.position = {aiLight->mPosition.x, aiLight->mPosition.y, aiLight->mPosition.z, 1},
@@ -649,7 +619,6 @@ namespace drk::Loaders {
 				registry.emplace<Spatials::Components::Spatial<Spatials::Components::Relative>>(entity, lightSpatial);
 				registry.emplace<Spatials::Components::Spatial<Spatials::Components::Absolute>>(entity, lightAbsoluteSpatial);
 				registry.emplace<Lights::Components::DirectionalLight>(entity, directionalLight);
-				registry.emplace<Lights::Components::LightPerspective>(entity, lightPerspective);
 
 				loadResult.directionalLights.emplace_back(directionalLight);
 			}

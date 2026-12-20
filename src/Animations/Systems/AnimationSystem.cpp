@@ -1,3 +1,0 @@
-namespace drk::Animations::Systems {
-
-}

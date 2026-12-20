@@ -55,9 +55,8 @@ namespace drk::Applications {
 				Animations::Systems::AnimationSystem& animationSystem,
 				Animations::Systems::BoneMeshSystem& boneSystem,
 				Animations::Systems::BoneSpatialSystem& boneSpatialSystem,
-				std::function<std::unique_ptr<Animations::Editors::AnimationSequencer>()>
-				animationSequencerFactory,
-				Physics::Systems::PhysicsSystem& physicsSystem)>()
+				Physics::Systems::PhysicsSystem& physicsSystem,
+				Graphics::Systems::GpuStatsSystem& gpuStatsSystem)>()
 			.install(drk::addRegistry)
 			.install(drk::Windows::addWindows)
 			.install(drk::Engine::addEngine)

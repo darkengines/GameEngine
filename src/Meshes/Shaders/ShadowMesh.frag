@@ -79,9 +79,16 @@ void main() {
     LightPerspective lightPerspective = lightPerspectiveBuffer[draw.lightPerspectiveItemLocation.storeIndex].lightPerspectives[draw.lightPerspectiveItemLocation.itemIndex];
     Spatial lightPerspectiveSpatial = spatialBuffer[draw.lightPerspectiveSpatialItemLocation.storeIndex].spatials[draw.lightPerspectiveSpatialItemLocation.itemIndex];
 
-    float d = length((lightPerspectiveSpatial.position).xyz - point.position.xyz);
-    d = linearize_depth(d, lightPerspective.near, lightPerspective.far);
-
-    gl_FragDepth = d;
-
+    if (lightPerspective.verticalFov == 0.0) {
+        // Directional cascade (ortho, marked by verticalFov == 0): keep the
+        // rasterized depth - linear along the light axis, matching the
+        // clip.z the mesh shader compares against. The radial distance below
+        // would be measured from the light entity's position, meaningless
+        // for a directional light.
+        gl_FragDepth = gl_FragCoord.z;
+    } else {
+        // Point/spot: radial linear distance, continuous across cube faces.
+        float d = length((lightPerspectiveSpatial.position).xyz - point.position.xyz);
+        gl_FragDepth = linearize_depth(d, lightPerspective.near, lightPerspective.far);
+    }
 }

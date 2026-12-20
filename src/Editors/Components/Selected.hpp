@@ -1,3 +1,5 @@
+#pragma once
+
 namespace drk::Editors::Components {
 	struct Selected {
 	};

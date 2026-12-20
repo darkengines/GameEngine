@@ -36,12 +36,14 @@ namespace drk::Lights {
 			)>()
 			.registerConstructor<Systems::SpotlightSystem(
 				Engine::EngineState&,
-				entt::registry&
+				entt::registry&,
+				Systems::ShadowMappingSystem&
 			)>()
 			.registerConstructor<Systems::DirectionalLightSystem(
 				const Devices::DeviceContext&,
 				Engine::EngineState&,
-				entt::registry&
+				entt::registry&,
+				Systems::ShadowMappingSystem&
 			)>()
 			.registerConstructor<Systems::PointLightSystem(
 				const Devices::DeviceContext&,

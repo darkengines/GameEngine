@@ -18,7 +18,6 @@ namespace drk::Animations::Pipelines {
 			~SkinningPipeline();
 
 			void configure(std::function<void(vk::ComputePipelineCreateInfo&)> configure) override;
-			//Draws::Components::DrawVertexBufferInfo getBufferInfo(const entt::registry& registry, entt::entity drawEntity) const;
 			void destroyPipeline() override;
 			void bind(const vk::CommandBuffer& commandBuffer) override;
 			void setOptions(const vk::CommandBuffer& commandBuffer, const Models::VertexWeightPipelineOptions& options);

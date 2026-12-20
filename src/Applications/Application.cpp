@@ -113,7 +113,8 @@ namespace drk::Applications {
 
 		auto controllerStepTask =
 			taskflow.emplace([&]() { flyCamController.Step(applicationState.frameTime); }).name("ControllerSteps");
-		auto animationUpdateTask = taskflow.emplace([&]() { animationSystem.updateAnimations(); }).name("AnimationUpdates");
+		auto animationUpdateTask =
+			taskflow.emplace([&]() { animationSystem.updateAnimations(applicationState.frameTime); }).name("AnimationUpdates");
 		auto spatialPropagationTask = taskflow.emplace([&]() { spatialSystem.PropagateChanges(); }).name("SpatialPropagation");
 		auto cameraDirtyTask = taskflow.emplace([&]() { cameraSystem.processDirtyItems(); }).name("CameraDirty");
 		auto lightPerspectiveDirtyTask =
@@ -487,7 +488,7 @@ namespace drk::Applications {
 			flyCamController.Step(applicationState.frameTime);
 
 			// Alterations
-			animationSystem.updateAnimations();
+			animationSystem.updateAnimations(applicationState.frameTime);
 			// Change propagations
 			spatialSystem.PropagateChanges();
 			// ProcessDirtyItems

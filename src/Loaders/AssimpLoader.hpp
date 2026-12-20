@@ -32,11 +32,6 @@ namespace drk::Loaders {
 				std::unordered_map<std::string, entt::entity>& aiBoneNodeNameBoneEntityMap,
 				std::unordered_map<aiBone*, entt::entity>& aiBonePtrBoneEntityMap
 			) const;
-			void loadSkeletons(
-				std::span<aiSkeleton*> aiSkeletons,
-				LoadResult& loadResult,
-				entt::registry& registry
-			) const;
 			void loadAnimations(
 				std::span<aiAnimation*> aiAnimations,
 				std::unordered_map<std::string, entt::entity>& nodeNameAnimationMap,

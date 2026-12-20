@@ -63,3 +63,17 @@ if (NOT imguizmo_POPULATED)
 endif ()
 
 set(imguizmo_INCLUDE_DIR ${imguizmo_SOURCE_DIR} PARENT_SCOPE)
+
+# ---------------- meshoptimizer ----------------
+# Import-time mesh processing: LOD chain simplification (and, next phase,
+# meshlet building for the clustered mesh-shader path). Pinned like every
+# other FetchContent dep.
+FetchContent_Declare(
+    meshoptimizer
+    GIT_REPOSITORY "https://github.com/zeux/meshoptimizer"
+    GIT_TAG v0.22
+)
+set(MESHOPT_BUILD_DEMO OFF CACHE BOOL "" FORCE)
+set(MESHOPT_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(MESHOPT_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(meshoptimizer)

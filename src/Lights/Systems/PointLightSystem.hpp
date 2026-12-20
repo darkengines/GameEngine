@@ -32,5 +32,9 @@ namespace drk::Lights::Systems {
 			) override;
 			void processDirtyItems();
 			entt::entity createPointLight();
+			// Adds the point-light components (Light, PointLight, six cube-face
+			// LightPerspective entities + collection) onto an existing entity
+			// that already has spatials - used by editor-placed light prefabs.
+			static void attachPointLight(entt::registry& registry, entt::entity lightNodeEntity, glm::vec4 color);
 	};
 }

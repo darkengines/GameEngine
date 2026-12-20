@@ -7,6 +7,8 @@
 
 #include "Animations/Extensions.hpp"
 #include "Applications/Extentions.hpp"
+#include "Assets/AssetExporter.hpp"
+#include "Assets/ImportConfig.hpp"
 #include "BoundingVolumes/Extensions.hpp"
 #include "Cameras/Extensions.hpp"
 #include "Configuration/Extensions.hpp"
@@ -34,7 +36,6 @@
 #include "Textures/Extensions.hpp"
 #include "UserInterfaces/Extensions.hpp"
 #include "Windows/Extensions.hpp"
-#include "implementations.hpp"
 #include "Physics/PhysicsExtensions.hpp"
 
 #if defined(_MSC_VER)
@@ -126,6 +127,37 @@ int main(int argc, char** argv) {
 		}
 		std::abort();
 	});
+
+	// --export-asset <sourcePath> <outputDirectory> [--config <path>]:
+	// converts an Assimp-supported source file (fbx/gltf/glb/obj/...) into
+	// the native directory-tree format AssetManager reads at runtime
+	// without Assimp (see NativeAssetFormat.hpp). --config points at a
+	// human-authored ImportConfig sidecar (Extremity/AttachmentPoint/
+	// TentacleSet intent - see ImportConfig.hpp), not part of the output
+	// tree. Import-time only - no window/GPU needed, so this runs before
+	// the (heavy, device-owning) Root injector even exists.
+	if (argc > 1 && std::string(argv[1]) == "--export-asset") {
+		if (argc < 4) {
+			std::cerr << "Usage: drk --export-asset <sourcePath> <outputDirectory> [--config <path>]" << std::endl;
+			return 1;
+		}
+		try {
+			std::optional<drk::Assets::ImportConfig> importConfig;
+			for (int argIndex = 4; argIndex + 1 < argc; argIndex++) {
+				if (std::string(argv[argIndex]) == "--config")
+					importConfig = drk::Assets::ImportConfig::fromFile(argv[argIndex + 1]);
+			}
+
+			drk::Loaders::AssimpLoader assimpLoader;
+			drk::Assets::AssetExporter::exportAsset(
+				assimpLoader, argv[2], argv[3], importConfig.has_value() ? &*importConfig : nullptr);
+			std::cout << "Exported " << argv[2] << " -> " << argv[3] << std::endl;
+		} catch (const std::exception &exception) {
+			std::cerr << "Export failed: " << exception.what() << std::endl;
+			return 1;
+		}
+		return 0;
+	}
 
 	std::optional<std::string> modelPath;
 	if (argc > 1)

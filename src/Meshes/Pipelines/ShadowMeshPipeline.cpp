@@ -96,6 +96,10 @@ namespace drk::Meshes::Pipelines {
 		pipelineRasterizationStateCreateInfo.depthBiasSlopeFactor = depthBiasSlope;
 		pipelineRasterizationStateCreateInfo.depthBiasConstantFactor = depthBiasConstant;
 		pipelineRasterizationStateCreateInfo.depthBiasEnable = VK_FALSE;
+		// Keep both faces in the shadow map: backface-only rendering trades acne
+		// for contact gaps, and with thick box receivers (floor/walls store
+		// their far side) the shadow visibly detaches at contact points.
+		// Acne is handled by normal-offset sampling in Mesh.frag instead.
 		pipelineRasterizationStateCreateInfo.cullMode = vk::CullModeFlagBits::eNone;
 
 		auto pipelineMultisampleStateCreateInfo = Graphics::Graphics::DefaultPipelineMultisampleStateCreateInfo();

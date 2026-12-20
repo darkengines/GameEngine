@@ -38,3 +38,26 @@
 /out
 /cmake-build-debug
 /~$systems.xlsx
+
+# Machine-specific path overrides (see .env.example) - never shared, every
+# dev/machine has its own.
+/.env
+
+# Live Adobe/Mixamo bearer token - never commit
+mixamo.txt
+
+# Bulk third-party asset libraries imported locally (ambientCG / PolyHaven,
+# CC0 - see assets/ATTRIBUTION.md). ~30 GB / ~25k files: far too large for
+# git, and reproducible from the upstream catalogs. The editor panels scan
+# these directories at runtime and simply show empty libraries without them.
+/assets/materials/
+/assets/skyboxes/
+/assets/decals/
+/assets/ph_*/
+
+# Mixamo character export: usable in a game, but Adobe's licence does not
+# allow redistributing the raw asset in a public repository.
+/assets/xbot/
+
+# Art working directory (source downloads, generation scripts, renders).
+/art/

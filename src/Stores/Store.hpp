@@ -160,6 +160,17 @@ namespace drk::Stores {
 				};
 				return storeItemLocation;
 			}
+
+			// Returns a slot to the free list so a future AddItem() reuses it
+			// instead of growing the store forever. Safe without fencing: this
+			// slot is host-mapped memory rewritten unconditionally every frame
+			// a live entity occupies it (see Graphics::update), and by the time
+			// a frame index is reused the engine has already waited on that
+			// frame's fence - the same guarantee that lets long-lived entities
+			// share the slot across frames today.
+			void RemoveItem(const StoreItemLocation<T>& location) {
+				AvailableLocations.push(location);
+			}
 	};
 
 

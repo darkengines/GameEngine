@@ -20,6 +20,12 @@ namespace drk::Systems {
 			StorageSystem(Engine::EngineState& engineState, entt::registry& registry) : engineState(engineState), registry(registry), itemCount(0) {
 				const auto itemView = registry.view<TComponents...>(entt::exclude<Stores::StoreItem<TModel>>);
 				const auto synchronizationView = registry.view<Stores::StoreItem<TModel>, Graphics::SynchronizationState<TModel>, TComponents...>();
+				// Recycle this model's GPU store slot when a store-backed entity
+				// is destroyed (or the component explicitly removed), instead of
+				// leaking it forever - one connection covers every entity of this
+				// model type engine-wide.
+				registry.on_destroy<Stores::StoreItem<TModel>>()
+					.template connect<&Engine::EngineState::ReleaseStoreItem<TModel>>(engineState);
 			}
 			virtual void update(TModel& model, const TComponents&... components) = 0;
 			uint32_t getItemCount() { return itemCount; }

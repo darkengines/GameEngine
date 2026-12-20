@@ -1,8 +1,5 @@
 #pragma once
-#include "../../Stores/StoreItem.hpp"
-#include "../../Nodes/Models/Node.hpp"
-#include "../Models/VertexWeight.hpp"
-#include "../Models/BoneMesh.hpp"
+#include <cstdint>
 
 namespace drk::Animations::Models {
 	struct SkinnedVertexRange {

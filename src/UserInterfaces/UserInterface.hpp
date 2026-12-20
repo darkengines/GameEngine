@@ -20,11 +20,17 @@ namespace drk::UserInterfaces {
 		public:
 			UserInterface(Windows::Window& window, Controllers::FlyCamController& flyCamController, entt::registry& registry)
 				: window(window), isVisible(false), flyCamController(flyCamController), registry(registry) {}
+			// Set by Root while a tool that uses Alt as a modifier (texture
+			// alignment's Alt-drag rotate) is active, so holding Alt doesn't
+			// also flip fly-cam mode mid-gesture.
+			bool suppressExplorationToggle = false;
+
 			void HandleKeyboardEvents() {
-				if (ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_X)) {
-					setupCubeOnly(registry);
-				}
-				if (ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_LeftAlt)) {
+				// The old ImGuiKey_X -> setupCubeOnly(registry) debug helper
+				// lived here; removed - it fired even while typing an X into
+				// any text field, silently spawning a debug cube per press.
+				if (ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_LeftAlt) && !suppressExplorationToggle &&
+					!ImGui::GetIO().WantTextInput) {
 					int cursorMode;
 					isExplorationMode = !isExplorationMode;
 					if (isExplorationMode) {
