@@ -19,6 +19,34 @@
 			}
 		},
 		{
+			"name": "linux-base",
+			"hidden": true,
+			"description": "UNTESTED sketch, see docs/linux-port.md. Not expected to configure or build yet.",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/out/build/${presetName}",
+			"installDir": "${sourceDir}/out/install/${presetName}",
+			"cacheVariables": {
+				"CMAKE_C_COMPILER": "clang",
+				"CMAKE_CXX_COMPILER": "clang++",
+				"CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+				"VCPKG_TARGET_TRIPLET": "x64-linux"
+			},
+			"condition": {
+				"type": "equals",
+				"lhs": "${hostSystemName}",
+				"rhs": "Linux"
+			}
+		},
+		{
+			"name": "x64-debug-linux",
+			"displayName": "x64 Debug Linux (UNTESTED sketch)",
+			"description": "UNTESTED sketch, see docs/linux-port.md. Not expected to configure or build yet.",
+			"inherits": "linux-base",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
 			"name": "clang-base",
 			"hidden": true,
 			"generator": "Ninja",
