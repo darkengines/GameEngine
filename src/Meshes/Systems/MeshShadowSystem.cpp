@@ -28,7 +28,8 @@ namespace drk::Meshes::Systems {
 		auto objectMeshEntities =
 			registry.view<Nodes::Components::NodeMesh, Meshes::Components::Mesh>(entt::exclude<Components::HasShadowDraw>);
 		auto pointLightView = registry.view<Lights::Components::PointLight, Lights::Components::LightPerspectiveCollection>();
-		auto directionalLightView = registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspective>();
+		auto directionalLightView =
+			registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspectiveCollection>();
 		auto spotlightView = registry.view<Lights::Components::Spotlight, Lights::Components::LightPerspective>();
 	}
 	void MeshShadowSystem::updateDraw(entt::entity shadowDrawEntity, int drawIndex) {
@@ -66,13 +67,14 @@ namespace drk::Meshes::Systems {
 		auto freshPointLightView = registry.view<Lights::Components::PointLight, Lights::Components::LightPerspectiveCollection>(
 				entt::exclude<Components::HasShadowDraw>);
 		auto freshDirectionalLightView =
-			registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspective>(
+			registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspectiveCollection>(
 				entt::exclude<Components::HasShadowDraw>);
 		auto freshSpotlightView = registry.view<Lights::Components::Spotlight, Lights::Components::LightPerspective>(
 				entt::exclude<Components::HasShadowDraw>);
 
 		auto pointLightView = registry.view<Lights::Components::PointLight, Lights::Components::LightPerspectiveCollection>();
-		auto directionalLightView = registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspective>();
+		auto directionalLightView =
+			registry.view<Lights::Components::DirectionalLight, Lights::Components::LightPerspectiveCollection>();
 		auto spotlightView = registry.view<Lights::Components::Spotlight, Lights::Components::LightPerspective>();
 
 		freshObjectMeshEntities.each(
@@ -112,21 +114,24 @@ namespace drk::Meshes::Systems {
 				directionalLightView.each(
 					[&](entt::entity directionalLightEntity,
 						const Lights::Components::DirectionalLight& directionalLight,
-						const Lights::Components::LightPerspective& lightPerspective) {
-						ProcessObjectEntity(objectMeshEntity,
-							directionalLightEntity,
-							directionalLightEntity,
-							lightPerspective,
-							camera,
-							cameraSpatial,
-							spatial,
-							material,
-							meshBufferView,
-							meshResource,
-							nodeMesh.nodeEntity,
-							nodeMesh.meshEntity,
-							engineState.cameraEntity,
-							directionalLightEntity);
+						const Lights::Components::LightPerspectiveCollection& lightPerspectiveCollection) {
+						for (const auto& lightPerspectiveEntity : lightPerspectiveCollection.lightPerspectives) {
+							const auto& lightPerspective = registry.get<Lights::Components::LightPerspective>(lightPerspectiveEntity);
+							ProcessObjectEntity(objectMeshEntity,
+								directionalLightEntity,
+								lightPerspectiveEntity,
+								lightPerspective,
+								camera,
+								cameraSpatial,
+								spatial,
+								material,
+								meshBufferView,
+								meshResource,
+								nodeMesh.nodeEntity,
+								nodeMesh.meshEntity,
+								engineState.cameraEntity,
+								directionalLightEntity);
+						}
 						registry.emplace_or_replace<Components::HasShadowDraw>(directionalLightEntity);
 					});
 
@@ -194,35 +199,38 @@ namespace drk::Meshes::Systems {
 		freshDirectionalLightView.each(
 			[&](entt::entity directionalLightEntity,
 				const Lights::Components::DirectionalLight& directionalLight,
-				const Lights::Components::LightPerspective& lightPerspective) {
-				objectMeshEntities.each(
-					[&](entt::entity objectMeshEntity,
-						const Nodes::Components::NodeMesh& nodeMesh,
-						const Meshes::Components::Mesh& mesh) {
-						const auto& [materialReference, meshResource, meshBufferView] =
-							registry.get<Materials::Components::MaterialReference,
-						Meshes::Components::MeshResource,
-						Meshes::Components::MeshBufferView>(nodeMesh.meshEntity);
-						const auto& spatial =
-							registry.get<Spatials::Components::Spatial<Spatials::Components::Absolute>>(nodeMesh.nodeEntity);
-						const auto& material = registry.get<Materials::Components::Material>(materialReference.materialEntity);
-						auto currentFrameIndex = engineState.getFrameIndex();
-						ProcessObjectEntity(objectMeshEntity,
-							directionalLightEntity,
-							directionalLightEntity,
-							lightPerspective,
-							camera,
-							cameraSpatial,
-							spatial,
-							material,
-							meshBufferView,
-							meshResource,
-							nodeMesh.nodeEntity,
-							nodeMesh.meshEntity,
-							engineState.cameraEntity,
-							directionalLightEntity);
-						registry.emplace<Components::HasShadowDraw>(objectMeshEntity);
-					});
+				const Lights::Components::LightPerspectiveCollection& lightPerspectiveCollection) {
+				for (const auto& lightPerspectiveEntity : lightPerspectiveCollection.lightPerspectives) {
+					const auto& lightPerspective = registry.get<Lights::Components::LightPerspective>(lightPerspectiveEntity);
+					objectMeshEntities.each(
+						[&](entt::entity objectMeshEntity,
+							const Nodes::Components::NodeMesh& nodeMesh,
+							const Meshes::Components::Mesh& mesh) {
+							const auto& [materialReference, meshResource, meshBufferView] =
+								registry.get<Materials::Components::MaterialReference,
+							Meshes::Components::MeshResource,
+							Meshes::Components::MeshBufferView>(nodeMesh.meshEntity);
+							const auto& spatial =
+								registry.get<Spatials::Components::Spatial<Spatials::Components::Absolute>>(nodeMesh.nodeEntity);
+							const auto& material = registry.get<Materials::Components::Material>(materialReference.materialEntity);
+							auto currentFrameIndex = engineState.getFrameIndex();
+							ProcessObjectEntity(objectMeshEntity,
+								directionalLightEntity,
+								lightPerspectiveEntity,
+								lightPerspective,
+								camera,
+								cameraSpatial,
+								spatial,
+								material,
+								meshBufferView,
+								meshResource,
+								nodeMesh.nodeEntity,
+								nodeMesh.meshEntity,
+								engineState.cameraEntity,
+								directionalLightEntity);
+							registry.emplace_or_replace<Components::HasShadowDraw>(objectMeshEntity);
+						});
+				}
 				registry.emplace<Components::HasShadowDraw>(directionalLightEntity);
 			});
 
@@ -279,7 +287,15 @@ namespace drk::Meshes::Systems {
 		auto animationVertexBufferViewPtr = registry.try_get<Animations::Components::SkinnedBufferView>(objectMeshEntity);
 		Devices::BufferView const* bufferView = &meshBufferView.VertexBufferView;
 		if (animationVertexBufferViewPtr != nullptr) {
-			bufferView = &animationVertexBufferViewPtr->frameSkinnedBufferViews[engineState.getFrameIndex()];
+			// Copy 0 on purpose, matching MeshSystem::emitDraws: shadow draws are
+			// also emitted once (ProcessObjectEntity only runs for entities still
+			// missing HasShadowDraw), so indexing by the emit-time frame index
+			// froze the shadow's vertex buffer reference on whichever frame-in-
+			// flight happened to be current then - but compute skinning always
+			// writes copy 0, so any other index only gets refreshed by chance
+			// (or never), making the shadow lag or fully freeze relative to the
+			// animated mesh it's supposed to follow.
+			bufferView = &animationVertexBufferViewPtr->frameSkinnedBufferViews[0];
 		}
 		Scenes::Draws::ShadowSceneDraw draw = {
 			.nodeEntity = nodeEntity,
@@ -293,7 +309,11 @@ namespace drk::Meshes::Systems {
 			.hasTransparency = material.hasTransparency,
 			.depth = glm::distance(cameraSpatial.position, spatial.position),
 		};
-		Components::ShadowMeshDraw meshDraw = { .indexCount = static_cast<uint32_t>(meshResource.indices.size()),
+		Components::ShadowMeshDraw meshDraw = { // Shadows always rasterize LOD0 (full quality) - with a LOD chain,
+		// `indices` holds every level concatenated, so the count must not
+		// span the whole buffer.
+		.indexCount = meshResource.lods.empty() ? static_cast<uint32_t>(meshResource.indices.size())
+												: meshResource.lods.front().indexCount,
 			.meshBufferView = { meshBufferView.IndexBufferView, *bufferView },
 			.meshEntity = meshEntity,
 			.nodeEntity = nodeEntity,

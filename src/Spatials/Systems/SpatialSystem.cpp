@@ -37,8 +37,24 @@ namespace drk::Spatials::Systems {
 	}
 
 	void SpatialSystem::makeDirty(entt::registry& registry, const entt::entity spatialEntity) {
+		// Dirty<Relative> is only cleared once per rendered frame (see
+		// Game.cpp/Root.cpp's main loop), so within that window this
+		// invariant holds: if spatialEntity is already tagged, its entire
+		// subtree was already walked and tagged too, by this same recursion
+		// - either directly (an earlier makeDirty(spatialEntity) call) or as
+		// someone else's descendant (an ancestor's makeDirty call already
+		// reached down this far). Re-walking would be redundant. This
+		// matters a lot for a skeleton with many animated bones:
+		// AnimationSystem::updateAnimations() calls makeDirty() once per
+		// animated bone every frame, and without this check each call
+		// re-recurses into every already-covered descendant subtree -
+		// quadratic-ish in bone count on a deep hierarchy (a ~90-bone
+		// skinned model went from single digits of FPS to normal once this
+		// was added).
+		if (registry.all_of<Common::Components::Dirty<Spatials::Components::Spatial<Spatials::Components::Relative>>>(spatialEntity))
+			return;
 		auto& relationship = registry.get<Nodes::Components::Node>(spatialEntity);
-		registry.emplace_or_replace<Common::Components::Dirty<Spatials::Components::Spatial<Spatials::Components::Relative>>>(spatialEntity);
+		registry.emplace<Common::Components::Dirty<Spatials::Components::Spatial<Spatials::Components::Relative>>>(spatialEntity);
 		for (const auto& child : relationship.children) {
 			makeDirty(registry, child);
 		}

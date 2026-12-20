@@ -21,6 +21,7 @@ namespace drk::Scenes::Renderers {
 		std::function<std::unique_ptr<Lines::Pipelines::LinePipeline>()> linePipelineFactory,
 		std::function<std::unique_ptr<BoundingVolumes::Pipelines::BoundingVolumePipeline>()> boundingVolumePipelineFactory,
 		std::function<std::unique_ptr<Frustums::Pipelines::FrustumPipeline>()> frustumPipelineFactory,
+		std::function<std::unique_ptr<Skyboxes::Pipelines::SkyboxPipeline>()> skyboxPipelineFactory,
 		std::function<std::unique_ptr<Renderers::ShadowSceneRenderer>()> shadowSceneRendererFactory,
 		Lights::Systems::ShadowMappingSystem& shadowMappingSystem,
 		const Windows::Window& window)
@@ -32,6 +33,7 @@ namespace drk::Scenes::Renderers {
 		  linePipeline(std::move(linePipelineFactory())),
 		  boundingVolumePipeline(std::move(boundingVolumePipelineFactory())),
 		  frustumPipeline(std::move(frustumPipelineFactory())),
+		  skyboxPipeline(std::move(skyboxPipelineFactory())),
 		  shadowSceneRenderer(std::move(shadowSceneRendererFactory())),
 		  shadowMappingSystem(shadowMappingSystem),
 		  pipelines{ { std::type_index(typeid(Meshes::Pipelines::MeshPipeline)), this->meshPipeline.get() },
@@ -40,7 +42,8 @@ namespace drk::Scenes::Renderers {
 		{
 			std::type_index(typeid(BoundingVolumes::Pipelines::BoundingVolumePipeline)),
 			this->boundingVolumePipeline.get() },
-		{ std::type_index(typeid(Frustums::Pipelines::FrustumPipeline)), this->frustumPipeline.get() } },
+		{ std::type_index(typeid(Frustums::Pipelines::FrustumPipeline)), this->frustumPipeline.get() },
+		{ std::type_index(typeid(Skyboxes::Pipelines::SkyboxPipeline)), this->skyboxPipeline.get() } },
 	window(window) {
 		this->shadowSceneRenderer->setTargetImageViews( {
 			.extent = shadowMappingSystem.shadowMappingTexture->imageCreateInfo.extent,
@@ -182,7 +185,7 @@ namespace drk::Scenes::Renderers {
 			.stencilLoadOp = vk::AttachmentLoadOp::eDontCare,
 			.stencilStoreOp = vk::AttachmentStoreOp::eDontCare,
 			.initialLayout = vk::ImageLayout::eUndefined,
-			.finalLayout = vk::ImageLayout::eShaderReadOnlyOptimal,
+			.finalLayout = targetFinalLayout,
 		};
 
 		vk::AttachmentReference resolvedColorAttachmentRef = { .attachment = 2,
@@ -217,6 +220,7 @@ namespace drk::Scenes::Renderers {
 
 		renderPass = deviceContext.device.createRenderPass(renderPassCreationInfo);
 	}
+	void SceneRenderer::setTargetFinalLayout(vk::ImageLayout layout) { targetFinalLayout = layout; }
 	void SceneRenderer::setTargetImageViews(Devices::ImageInfo targetImageInfo, std::vector<vk::ImageView> targetImageViews) {
 		this->targetImageInfo = targetImageInfo;
 		this->targetImageViews = targetImageViews;
@@ -319,8 +323,18 @@ namespace drk::Scenes::Renderers {
 				pipelineDrawIndices[previousSceneDraw->pipelineTypeIndex],
 				pCurrentPipeline);
 		}
+		// Drawn last (not through the ECS SceneDraw dispatch above - it is a
+		// single global fullscreen pass, not a per-entity draw): with its
+		// LEQUAL/no-write depth state this only shades pixels the opaque pass
+		// left at the far plane, so it costs nothing on anything it is
+		// occluded by.
+		if (skyboxPipeline->hasTexture()) {
+			skyboxPipeline->bind(commandBuffer);
+			skyboxPipeline->draw(commandBuffer);
+		}
 		commandBuffer.endRenderPass();
 	}
+	void SceneRenderer::setSkybox(const Devices::Texture& skyboxTexture) { skyboxPipeline->setTexture(skyboxTexture); }
 	void SceneRenderer::draw(entt::entity previousDrawEntity,
 		const Draws::SceneDraw& previousSceneDraw,
 		const vk::CommandBuffer& commandBuffer,
@@ -363,7 +377,10 @@ namespace drk::Scenes::Renderers {
 			.mipLevels = 1,
 			.arrayLayers = 1,
 			.samples = vk::SampleCountFlagBits::e1,
-			.usage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
+			// eTransferSrc: the DRK_SCREENSHOT test hook copies this image to
+			// a host buffer (feature verification via PNG capture).
+			.usage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled |
+				vk::ImageUsageFlagBits::eTransferSrc,
 			.sharingMode = vk::SharingMode::eExclusive,
 		};
 		auto memoryProperties = vk::MemoryPropertyFlagBits::eDeviceLocal;

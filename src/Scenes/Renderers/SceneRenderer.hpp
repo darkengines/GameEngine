@@ -16,6 +16,7 @@
 #include "../../Points/Pipelines/PointPrimitivePipeline.hpp"
 #include "../../Renderers/RenderOperation.hpp"
 #include "../../Renderers/Renderer.hpp"
+#include "../../Skyboxes/Pipelines/SkyboxPipeline.hpp"
 #include "../Draws/SceneDraw.hpp"
 #include "./ShadowSceneRenderer.hpp"
 #include "../../ImGui/imgui_impl_nested.h"
@@ -36,12 +37,17 @@ namespace drk::Scenes::Renderers {
 			std::unique_ptr<Lines::Pipelines::LinePipeline> linePipeline;
 			std::unique_ptr<BoundingVolumes::Pipelines::BoundingVolumePipeline> boundingVolumePipeline;
 			std::unique_ptr<Frustums::Pipelines::FrustumPipeline> frustumPipeline;
+			std::unique_ptr<Skyboxes::Pipelines::SkyboxPipeline> skyboxPipeline;
 			std::unique_ptr<ShadowSceneRenderer> shadowSceneRenderer;
 			Lights::Systems::ShadowMappingSystem& shadowMappingSystem;
 			vk::RenderPass renderPass;
 			std::unordered_map<std::type_index, Pipelines::GraphicsPipeline*> pipelines;
 			vk::Extent3D userExtent;
 			const Windows::Window& window;
+			// Layout the resolved color attachment transitions to at the end of the pass:
+			// eShaderReadOnlyOptimal when the target is sampled (editor viewport),
+			// ePresentSrcKHR when rendering straight to the swapchain (game).
+			vk::ImageLayout targetFinalLayout = vk::ImageLayout::eShaderReadOnlyOptimal;
 
 		public:
 			SceneRenderer(Engine::EngineState& engineState,
@@ -52,6 +58,7 @@ namespace drk::Scenes::Renderers {
 				std::function<std::unique_ptr<Lines::Pipelines::LinePipeline>()> linePipelineFactory,
 				std::function<std::unique_ptr<BoundingVolumes::Pipelines::BoundingVolumePipeline>()> boundingVolumePipelineFactory,
 				std::function<std::unique_ptr<Frustums::Pipelines::FrustumPipeline>()> frustumPipelineFactory,
+				std::function<std::unique_ptr<Skyboxes::Pipelines::SkyboxPipeline>()> skyboxPipelineFactory,
 				std::function<std::unique_ptr<Renderers::ShadowSceneRenderer>()> shadowSceneRendererFactory,
 				Lights::Systems::ShadowMappingSystem& shadowMappingSystem,
 				const Windows::Window& window);
@@ -59,6 +66,10 @@ namespace drk::Scenes::Renderers {
 			vk::Extent3D getUserExtent();
 			void render(uint32_t targetImageIndex, const vk::CommandBuffer& sceneDraw);
 			void setTargetImageViews(Devices::ImageInfo targetImageInfo, std::vector<vk::ImageView> targetImageViews);
+			void setTargetFinalLayout(vk::ImageLayout layout);
+			// Uploads the cubemap and enables the skybox draw; call once per
+			// level/scene. Texture lifetime is the caller's responsibility.
+			void setSkybox(const Devices::Texture& skyboxTexture);
 			static Devices::Texture BuildSceneRenderTargetTexture(const Devices::DeviceContext& deviceContext, vk::Extent3D extent);
 			void setTargetExtent(vk::Extent3D extent2D);
 

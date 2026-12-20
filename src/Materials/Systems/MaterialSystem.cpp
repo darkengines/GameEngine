@@ -18,6 +18,24 @@ namespace drk::Materials::Systems {
 		storedMaterial.ambientColor = material.ambientColor;
 		storedMaterial.diffuseColor = material.diffuseColor;
 		storedMaterial.specularColor = material.specularColor;
+		storedMaterial.proceduralPattern = static_cast<uint32_t>(material.proceduralPattern);
+		storedMaterial.patternScale = material.patternScale;
+		storedMaterial.uvOffset = material.uvOffset;
+		storedMaterial.uvScale = material.uvScale;
+		storedMaterial.uvRotation = material.uvRotation;
+		storedMaterial.uvWrap = static_cast<uint32_t>(material.uvWrap);
+		storedMaterial.displacementScale = material.displacementScale;
+
+		auto hasAmbientOcclusionMap = material.ambientOcclusionTexture != entt::null;
+		auto hasDisplacementMap = material.displacementTexture != entt::null;
+		storedMaterial.hasAmbientOcclusionMap = hasAmbientOcclusionMap;
+		storedMaterial.hasDisplacementMap = hasDisplacementMap;
+		if (hasAmbientOcclusionMap) {
+			storedMaterial.ambientOcclusionMapIndex = registry.get<Devices::Texture>(material.ambientOcclusionTexture).index;
+		}
+		if (hasDisplacementMap) {
+			storedMaterial.displacementMapIndex = registry.get<Devices::Texture>(material.displacementTexture).index;
+		}
 
 		auto hasBaseColorTexture = material.baseColorTexture != entt::null;
 		auto hasAmbientColorTexture = material.ambientColorTexture != entt::null;
@@ -120,7 +138,16 @@ namespace drk::Materials::Systems {
 			.metallicTexture = Textures::Systems::TextureSystem::copyTextureEntity(source, destination, material.metallicTexture),
 			.roughnessTexture = Textures::Systems::TextureSystem::copyTextureEntity(source, destination, material.roughnessTexture),
 
-			.hasTransparency = material.hasTransparency
+			.hasTransparency = material.hasTransparency,
+			.uvOffset = material.uvOffset,
+			.uvScale = material.uvScale,
+			.uvRotation = material.uvRotation,
+			.uvWrap = material.uvWrap,
+			.ambientOcclusionTexture = Textures::Systems::TextureSystem::copyTextureEntity(
+				source, destination, material.ambientOcclusionTexture),
+			.displacementTexture = Textures::Systems::TextureSystem::copyTextureEntity(
+				source, destination, material.displacementTexture),
+			.displacementScale = material.displacementScale
 		};
 		auto name = source.get<Common::Components::Name>(sourceEntity);
 		destination.emplace<Common::Components::Name>(newEntity, name);

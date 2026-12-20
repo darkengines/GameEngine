@@ -7,6 +7,7 @@
 #include "../Lines/Extensions.hpp"
 #include "../Frustums/Extensions.hpp"
 #include "../BoundingVolumes/Extensions.hpp"
+#include "../Skyboxes/Extensions.hpp"
 #include <fruit/fruit.h>
 
 namespace drk::Scenes {
@@ -22,6 +23,7 @@ namespace drk::Scenes {
 				std::function<std::unique_ptr<Lines::Pipelines::LinePipeline>()> linePipelineFactory,
 				std::function<std::unique_ptr<BoundingVolumes::Pipelines::BoundingVolumePipeline>()> boundingVolumePipelineFactory,
 				std::function<std::unique_ptr<Frustums::Pipelines::FrustumPipeline>()> frustumPipelineFactory,
+				std::function<std::unique_ptr<Skyboxes::Pipelines::SkyboxPipeline>()> skyboxPipelineFactory,
 				std::function<std::unique_ptr<Renderers::ShadowSceneRenderer>()> shadowSceneRendererFactory,
 				Lights::Systems::ShadowMappingSystem& shadowMappingSystem,
 				const Windows::Window& window
@@ -50,6 +52,7 @@ namespace drk::Scenes {
 			.install(Lines::addLines)
 			.install(BoundingVolumes::addBoundingVolumes)
 			.install(Frustums::addFrustums)
+			.install(Skyboxes::addSkyboxes)
 			.install(Windows::addWindows);
 	}
 	auto AddScenes() {

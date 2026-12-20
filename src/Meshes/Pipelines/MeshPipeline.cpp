@@ -2,6 +2,7 @@
 #include "MeshPipeline.hpp"
 #include "../../Graphics/Graphics.hpp"
 #include "../Components/MeshDraw.hpp"
+#include "../LodSelection.hpp"
 
 namespace drk::Meshes::Pipelines {
 	MeshPipeline::MeshPipeline(
@@ -43,9 +44,12 @@ namespace drk::Meshes::Pipelines {
 	Draws::Components::DrawVertexBufferInfo
 	MeshPipeline::getBufferInfo(const entt::registry& registry, entt::entity drawEntity) const {
 		auto meshDraw = registry.get<Components::MeshDraw>(drawEntity);
+		// Discrete LOD: pick the index range for this draw's current screen
+		// coverage (no-op for meshes without a LOD chain).
+		const auto [lodFirstIndex, lodIndexCount] = selectLodRange(registry, drawEntity, engineState.cameraEntity);
 		Draws::Components::DrawVertexBufferInfo bufferInfo{
-			meshDraw.indexCount,
-			static_cast<uint32_t>(meshDraw.meshBufferView.IndexBufferView.byteOffset / sizeof(VertexIndex)),
+			lodIndexCount != 0u ? lodIndexCount : meshDraw.indexCount,
+			static_cast<uint32_t>(meshDraw.meshBufferView.IndexBufferView.byteOffset / sizeof(VertexIndex)) + lodFirstIndex,
 			static_cast<int32_t>(meshDraw.meshBufferView.VertexBufferView.byteOffset / sizeof(Vertex))
 		};
 		return bufferInfo;

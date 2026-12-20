@@ -10,6 +10,7 @@
 #include "../../Spatials/Components/Spatial.hpp"
 #include "../Components/HasShadowDraw.hpp"
 #include "../Components/MeshDraw.hpp"
+#include "../LodSelection.hpp"
 #include "../Models/MeshDraw.hpp"
 #include "../Pipelines/MeshPipeline.hpp"
 
@@ -97,6 +98,16 @@ namespace drk::Meshes::Systems {
 		meshItemLocation.pItem->meshItemLocation = meshStoreItem.frameStoreItems[frameIndex];
 		meshItemLocation.pItem->objectItemLocation = objectStoreItem.frameStoreItems[frameIndex];
 		meshItemLocation.pItem->cameraItemLocation = cameraStoreItem.frameStoreItems[frameIndex];
+
+		// Per-draw material: a MaterialReference on the NodeMesh instance
+		// entity itself overrides the shared mesh's material - the editor's
+		// "assign material to this object" path. Falls back to the mesh's
+		// own MaterialReference (the only behavior that existed before).
+		auto materialEntity = registry.get<Materials::Components::MaterialReference>(nodeMesh.meshEntity).materialEntity;
+		if (const auto *overrideReference = registry.try_get<Materials::Components::MaterialReference>(drawEntity))
+			materialEntity = overrideReference->materialEntity;
+		const auto &materialStoreItem = registry.get<Stores::StoreItem<Materials::Models::Material>>(materialEntity);
+		meshItemLocation.pItem->materialItemLocation = materialStoreItem.frameStoreItems[frameIndex];
 	}
 	void MeshSystem::emitDraws() {
 		const auto &[camera, cameraStoreItem, cameraSpatial] = registry.get<
@@ -121,13 +132,21 @@ namespace drk::Meshes::Systems {
 				const auto &spatial = registry.get<Spatials::Components::Spatial<Spatials::Components::Absolute>>(
 						nodeMesh.nodeEntity
 					);
-				const auto &material = registry.get<Materials::Components::Material>(materialReference.materialEntity);
+				// Same per-draw override rule as updateDraw: an instance-level
+				// MaterialReference wins over the shared mesh's material.
+				auto materialEntity = materialReference.materialEntity;
+				if (const auto *overrideReference = registry.try_get<Materials::Components::MaterialReference>(objectMeshEntity))
+					materialEntity = overrideReference->materialEntity;
+				const auto &material = registry.get<Materials::Components::Material>(materialEntity);
 				auto animationVertexBufferViewPtr = registry.try_get<Animations::Components::SkinnedBufferView>(
 						objectMeshEntity
 					);
 				Devices::BufferView *bufferView = &meshBufferView.VertexBufferView;
 				if (animationVertexBufferViewPtr != nullptr) {
-					bufferView = &animationVertexBufferViewPtr->frameSkinnedBufferViews[engineState.getFrameIndex()];
+					// Copy 0 on purpose: draws are emitted once (this view excludes
+					// MeshDraw) so a per-frame index would freeze at the emit frame
+					// anyway; compute skinning consistently writes copy 0.
+					bufferView = &animationVertexBufferViewPtr->frameSkinnedBufferViews[0];
 				}
 		Scenes::Draws::SceneDraw draw = {
 		.nodeEntity = nodeMesh.nodeEntity,
@@ -139,7 +158,10 @@ namespace drk::Meshes::Systems {
 			.depth = glm::distance(cameraSpatial.position, spatial.position),
 		};
 		Components::MeshDraw meshDraw = {
-			.indexCount = static_cast<uint32_t>(meshResource.indices.size()),
+			// With a LOD chain, `indices` holds every level concatenated -
+			// the draw's baseline count is LOD0's, not the whole buffer.
+			.indexCount = meshResource.lods.empty() ? static_cast<uint32_t>(meshResource.indices.size())
+													: meshResource.lods.front().indexCount,
 			.meshBufferView = {
 				.IndexBufferView = meshBufferView.IndexBufferView,
 				.VertexBufferView = *bufferView,
@@ -183,9 +205,11 @@ namespace drk::Meshes::Systems {
 	}
 	Draws::Components::DrawVertexBufferInfo MeshSystem::getVertexBufferInfo(entt::entity drawEntity) {
 		const auto &meshDraw = registry.get<Components::MeshDraw>(drawEntity);
+		// Same discrete-LOD selection as MeshPipeline::getBufferInfo.
+		const auto [lodFirstIndex, lodIndexCount] = selectLodRange(registry, drawEntity, engineState.cameraEntity);
 		Draws::Components::DrawVertexBufferInfo bufferInfo{
-			meshDraw.indexCount,
-			static_cast<uint32_t>(meshDraw.meshBufferView.IndexBufferView.byteOffset / sizeof(VertexIndex)),
+			lodIndexCount != 0u ? lodIndexCount : meshDraw.indexCount,
+			static_cast<uint32_t>(meshDraw.meshBufferView.IndexBufferView.byteOffset / sizeof(VertexIndex)) + lodFirstIndex,
 			static_cast<int32_t>(meshDraw.meshBufferView.VertexBufferView.byteOffset / sizeof(Vertex))
 		};
 		return bufferInfo;
