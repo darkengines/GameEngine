@@ -1,0 +1,14 @@
+{
+	"_comment": "Human-authored sidecar for `drk --export-asset d:/models/ar.glb assets/arachnotron --config arachnotron.import.json`. Not part of the shipped output tree - see ImportConfig.hpp. Bone names come from d:/models/ar.glb's own rig (4 legs, each upperbind->middlebind->lowerbind->footbind; arms end in arm_endbind_{lf,rt}).",
+	"extremities": [
+		{ "boneName": "legback_footbind_lf", "chainLength": 3, "role": "leg", "solverMode": "fabrik" },
+		{ "boneName": "legback_footbind_rt", "chainLength": 3, "role": "leg", "solverMode": "fabrik" },
+		{ "boneName": "legfront_footbind_lf", "chainLength": 3, "role": "leg", "solverMode": "ccd" },
+		{ "boneName": "legfront_footbind_rt", "chainLength": 3, "role": "leg", "solverMode": "ccd" }
+	],
+	"tentacleSets": [],
+	"attachmentPoints": [
+		{ "name": "weapon1", "boneName": "arm_endbind_lf" },
+		{ "name": "weapon2", "boneName": "arm_endbind_rt" }
+	]
+}
